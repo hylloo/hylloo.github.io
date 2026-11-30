@@ -1,0 +1,110 @@
+---
+import Sivu from "./Sivu.astro";
+const { frontmatter } = Astro.props;
+---
+<Sivu frontmatter={frontmatter}>
+  <article class="tapaus">
+    <slot />
+  </article>
+</Sivu>
+
+<style>
+  .tapaus {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.1rem;
+  }
+  .tapaus > :global(*) { max-width: var(--mitta); }
+  .tapaus :global(h1) { margin-bottom: 0.75rem; max-width: 20ch; }
+
+  /* Ensimmäinen kappale on roolirivi */
+  .tapaus :global(h1 + p) {
+    font-family: var(--otsikko);
+    font-stretch: 92%;
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--grafiitti);
+    border-left: 3px solid var(--petrooli);
+    padding: 0.2rem 0 0.2rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .tapaus :global(h1 + p strong) { color: var(--muste); font-weight: 700; }
+
+  .tapaus :global(h2) { margin-top: 2.25rem; }
+  .tapaus :global(h3) { margin-top: 1.25rem; }
+  .tapaus :global(ul),
+  .tapaus :global(ol) { padding-left: 1.2rem; display: grid; gap: 0.45rem; }
+  .tapaus :global(li::marker) { color: var(--petrooli); }
+  .tapaus :global(ol > li::marker) { font-family: var(--otsikko); font-weight: 700; }
+
+  /* Päätökset: lihavoitu avauslause toimii väliotsikkona */
+  .tapaus :global(p > strong:first-child) {
+    font-family: var(--otsikko);
+    font-stretch: 90%;
+    font-weight: 720;
+    font-size: 1.05em;
+  }
+
+  .tapaus :global(table) {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: none;
+    font-family: var(--otsikko);
+    font-stretch: 94%;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+    display: block;
+    overflow-x: auto;
+  }
+  .tapaus :global(th),
+  .tapaus :global(td) {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.55rem 1rem 0.55rem 0;
+    border-bottom: 1px solid var(--viiva);
+  }
+  .tapaus :global(th) { font-weight: 700; border-bottom: 2px solid var(--muste); }
+
+  /* Kuvat */
+  .tapaus :global(figure) { margin: 0.5rem 0; display: grid; gap: 0.5rem; align-content: start; }
+  .tapaus :global(figure img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--viiva);
+    border-radius: 6px;
+  }
+  .tapaus :global(figcaption) {
+    font-family: var(--otsikko);
+    font-stretch: 94%;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--grafiitti);
+  }
+  .tapaus > :global(.kuva),
+  .tapaus > :global(.galleria) { max-width: 60rem; }
+  .tapaus :global(.galleria) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem 1.25rem;
+    margin-block: 0.5rem;
+  }
+  .tapaus :global(.galleria figure) { margin: 0; }
+  @media (min-width: 48rem) {
+    .tapaus :global(.galleria) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tapaus :global(.galleria .leve) { grid-column: 1 / -1; }
+  }
+
+  /* Kaaviot */
+  .tapaus > :global(.kaavio) { max-width: 34rem; }
+  .tapaus :global(.kaavio svg) { display: block; width: 100%; height: auto; }
+  .tapaus :global(.kaavio text) { font-family: var(--otsikko); font-stretch: 92%; }
+  .tapaus :global(.kaavio .laatikot rect) { fill: var(--pinta); stroke: var(--viiva); stroke-width: 1; }
+  .tapaus :global(.kaavio .laatikot rect.oma) { stroke: var(--petrooli); stroke-width: 2; }
+  .tapaus :global(.kaavio .otsake text) { fill: var(--muste); font-size: 15px; font-weight: 700; }
+  .tapaus :global(.kaavio .selite text) { fill: var(--grafiitti); font-size: 13px; }
+  .tapaus :global(.kaavio .nuolet path) { fill: none; stroke: var(--grafiitti); stroke-width: 1.5; }
+  .tapaus :global(.kaavio .nuolet .paluu) { stroke: var(--petrooli); stroke-dasharray: 4 3; }
+  .tapaus :global(.kaavio .nuolenkarki) { fill: var(--grafiitti); stroke: none; }
+  .tapaus :global(.kaavio .rengas path) { fill: none; stroke: var(--petrooli); stroke-width: 3; }
+</style>
