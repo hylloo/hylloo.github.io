@@ -8,30 +8,56 @@ const nyt = [
   { missa: "Opinnot, LUT-yliopisto", mita: "tietotekniikka: maisterivaiheen kursseja kandiopintojen viimeisten kurssien rinnalla" },
 ];
 
-const porras = [
-  {
-    taso: "Ohje agentille",
-    arvio: "heikoin",
-    esim: "”Älä lataa mitään kesken tehtävän.” Malli voi jättää ohjeen huomiotta.",
-  },
-  {
-    taso: "Automaattinen tarkistus",
-    arvio: "parempi",
-    esim: "Jokainen ”Valmis kun” -ehto tarkistetaan komennolla ennen kuin PR aukeaa.",
-  },
-  {
-    taso: "Ympäristö, jossa virhe ei ole mahdollinen",
-    arvio: "paras",
-    esim: "Riippuvuudet ladataan valmiiksi, ja kaikki muu ulosmenevä liikenne on estetty.",
-  },
+const luvut = [
+  { luku: "4", selite: "GPU-konetta omassa klusterissa" },
+  { luku: "67 117", selite: "mallipyyntöä viikossa" },
+  { luku: "2 208", selite: "yhdistettyä PR:ää kolmessa kuukaudessa" },
+  { luku: "0", selite: "avointa sisääntuloporttia" },
 ];
 
-const tyot = [
-  { href: "/gx10-jarjestelma", nimi: "Agenttiputki", mita: "Järjestelmä, jossa tekoälyagentit tekevät koodin ja testit, katselmointi tarkistaa ne ja minä päätän, mikä menee tuotantoon." },
-  { href: "/laitteisto", nimi: "Oma LLM-klusteri", mita: "Neljän koneen kotiklusteri, jolla ajan kielimallit omalla raudalla agenteille, tuotantosovellukselle ja evaluoinneille." },
-  { href: "/xraise", nimi: "XRAISE", mita: "Tekoälyvalmentaja, jonka kanssa nuori selvittää vahvuutensa ja seuraavan askeleen kohti työtä tai opiskelua." },
-  { href: "/ovivalitsin", nimi: "Ovivalitsin", mita: "Selainsovellus, jossa asiakas näkee uuden oven oman talonsa kuvassa ja tekoäly tunnistaa oven puhelimessa." },
-  { href: "/muut", nimi: "Muut työt", mita: "Pienempiä projekteja: hyvinvointialan tekoälyvalmentaja, pelejä älyseinälle ja PC:lle, CS2 map veto analyzer." },
+type Tyo = {
+  href: string;
+  nimi: string;
+  mita: string;
+  kuva?: { src: string; leveys: number; korkeus: number; rajaus?: string };
+  luku?: string;
+  yksikko?: string;
+};
+
+const tyot: Tyo[] = [
+  {
+    href: "/gx10-jarjestelma",
+    nimi: "Agenttiputki",
+    mita: "Järjestelmä, jossa tekoälyagentit tekevät koodin ja testit, katselmointi tarkistaa ne ja minä päätän, mikä menee tuotantoon.",
+    luku: "2 208",
+    yksikko: "PR:ää",
+  },
+  {
+    href: "/laitteisto",
+    nimi: "Oma LLM-klusteri",
+    mita: "Neljän koneen kotiklusteri, jolla ajan kielimallit omalla raudalla agenteille, tuotantosovellukselle ja evaluoinneille.",
+    luku: "4 × GB10",
+    yksikko: "512 Gt",
+  },
+  {
+    href: "/xraise",
+    nimi: "XRAISE",
+    mita: "Tekoälyvalmentaja, jonka kanssa nuori selvittää vahvuutensa ja seuraavan askeleen kohti työtä tai opiskelua.",
+    kuva: { src: "/kuvat/xraise-polku.webp", leveys: 1600, korkeus: 585 },
+  },
+  {
+    href: "/ovivalitsin",
+    nimi: "Ovivalitsin",
+    mita: "Selainsovellus, jossa asiakas näkee uuden oven oman talonsa kuvassa ja tekoäly tunnistaa oven puhelimessa.",
+    kuva: { src: "/kuvat/ovi-v2.webp", leveys: 1600, korkeus: 707, rajaus: "25% center" },
+  },
+  {
+    href: "/muut",
+    nimi: "Muut työt",
+    mita: "Pienempiä projekteja: hyvinvointialan tekoälyvalmentaja, pelejä älyseinälle ja PC:lle, CS2 map veto analyzer.",
+    luku: "4",
+    yksikko: "projektia",
+  },
 ];
 
 const llmops = [
@@ -42,29 +68,64 @@ const llmops = [
   { mika: "Tietoturva", miten: "agentit ilman avaimia ja merge-oikeutta, ulosmenevä liikenne vain sallittuihin kohteisiin, ei avoimia sisääntuloportteja, konttiskannaus ja keskitetty tietoturvaloki hälytyksineen" },
 ];
 
+// XRAISE-tapauksen julkiset turvarajat (xraise.md, "Miten se on rakennettu")
+const vaiheet = [
+  {
+    nro: "1 · koodi",
+    nimi: "Luokittelu",
+    mita: "Ennen mallia, ilman mallia ja verkkoa",
+    jos: "Kriisiviesti",
+    silloin: "Aina sama vakioviesti, vaikka mallipalvelin olisi alhaalla",
+  },
+  {
+    nro: "2 · malli",
+    nimi: "Kielimalli",
+    mita: "Oma mallipalvelin ensin",
+    jos: "Palvelin alhaalla",
+    silloin: "Pyyntö menee pilveen, ja katkaisija suojaa kaatunutta palvelinta",
+  },
+  {
+    nro: "3 · koodi",
+    nimi: "Skeematarkistus",
+    mita: "Vastaus tarkistetaan ennen näyttämistä",
+    jos: "Rikkinäinen vastaus",
+    silloin: "Korjataan tai epäonnistutaan turvallisesti, ei puolivalmista tulosta",
+  },
+];
+
+// Ylin kerros torjuu virheen laajimmin, alin on viimeinen varmistus
+const kerrokset = [
+  { nimi: "Koodi ja ympäristö", mita: "rajapinnat, arkkitehtuuri ja ympäristö, joka estää virheen" },
+  { nimi: "Staattinen analyysi", mita: "tyypit, lintterit, testit, CI" },
+  { nimi: "Verifiointi", mita: "tarkistuskomennot, evaluoinnit" },
+  { nimi: "Ohjeet agentille", mita: "säännöt, skillit, AGENTS.md" },
+  { nimi: "Ihmisen katselmointi" },
+];
+
 const pino: [string, string[]][] = [
-  ["Agentit", ["Hermes (pääorkestroija)", "Claude Code", "Codex", "Antigravity", "T3 Code", "omat skillit ja MCP-paketit"]],
-  ["Muisti ja viestintä", ["Obsidian-muisti", "Discord-botti kehityskanavana", "Telegram-välitys"]],
+  ["Kielimallit omalla raudalla", ["DeepSeek-V4.1-Flash", "GLM-5.3", "GLM-5.3-Flash", "Qwen3.8-27B", "Inkling-2-Mini"]],
+  ["Puheentunnistus", ["Nemotron-3.5-Transcribe", "suomenkielinen Whisper"]],
   ["Inferenssi", ["vLLM", "SGLang", "TensorFold", "ninfer", "EXL3- ja NVFP4-kvantisoinnit"]],
+  ["Agentit", ["Hermes (pääorkestroija)", "Claude Code", "Codex", "Antigravity", "T3 Code", "omat skillit ja MCP-paketit"]],
   ["Infra", ["Linux", "Docker", "Ansible", "oma CI-palvelin"]],
   ["Verkko, valvonta ja turva", ["Tailscale", "Cloudflare Tunnel", "Prometheus", "Grafana", "Loki", "sparkDash", "Trivy"]],
   ["Sovellukset", ["TypeScript", "React", "Next.js", "Python", "FastAPI", "ONNX selaimessa"]],
-  ["Pelit ja 3D", ["Unity", "Blender"]],
-  ["Aiemmin käytössä", ["VS Code", "Gemini", "Grok-botti", "LM Studio", "Ollama"]],
-];
-
-const mallit: [string, string[]][] = [
-  ["Kielimallit", ["DeepSeek-V4.1-Flash", "GLM-5.3", "GLM-5.3-Flash", "Qwen3.8-27B", "Inkling-2-Mini"]],
-  ["Puheentunnistus (XRAISE)", ["Nemotron-3.5-Transcribe", "suomenkielinen Whisper"]],
-  ["Puhe (oma AI-avatar, kokeilu)", ["Chatterbox", "Drama-3", "OmniVoice"]],
-  ["Kuva ja video (esitykset)", ["Qwen-Image", "LTX-2.5 ja muita"]],
-  ["Musiikki ja ääniefektit", ["ACE-Step", "Stable Audio (esitykset, älyseinän peli)"]],
-  ["3D (Blender-testaus)", ["TRELLIS.2"]],
 ];
 ---
 <Sivu>
   <section class="avaus">
-    <h1>”Laitetaan onnistumaan.”</h1>
+    <div class="avaus-teksti">
+      <p class="iskulause">”Laitetaan onnistumaan.”</p>
+      <h1>Kielimallit tuotantoon omalla raudalla.</h1>
+      <dl class="luvut">
+        {luvut.map((l) => (
+          <div>
+            <dt class="luku">{l.luku}</dt>
+            <dd>{l.selite}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
     <aside class="nyt" aria-labelledby="nyt">
       <h2 id="nyt">Nyt</h2>
       <dl>
@@ -84,30 +145,21 @@ const mallit: [string, string[]][] = [
       {tyot.map((t) => (
         <li>
           <a href={t.href}>
+            {t.kuva ? (
+              <span class="pikku">
+                <img src={t.kuva.src} alt="" width={t.kuva.leveys} height={t.kuva.korkeus} loading="lazy" decoding="async" style={t.kuva.rajaus && `object-position: ${t.kuva.rajaus}`} />
+              </span>
+            ) : (
+              <span class:list={["pikku", "luku", { hiljainen: t.href === "/muut" }]} aria-hidden="true">
+                {t.luku}<small>{t.yksikko}</small>
+              </span>
+            )}
             <span class="nimi">{t.nimi}</span>
             <span class="mita">{t.mita}</span>
           </a>
         </li>
       ))}
     </ul>
-  </section>
-
-  <section class="periaate" aria-labelledby="periaate">
-    <h2 id="periaate">Kun jokin menee pieleen</h2>
-    <p class="johdanto">
-      En korjaa vain sitä yhtä virhettä. Etsin juurisyyn ja korjaan sen niin korkealla tasolla kuin pystyn,
-      jotta sama virhe ei voi enää toistua.
-    </p>
-    <ol class="porras">
-      {porras.map((p, i) => (
-        <li style={`--aste: ${i + 1}`}>
-          <div class="palkki" aria-hidden="true"></div>
-          <p class="taso">{p.taso}</p>
-          <p class="arvio">{p.arvio}</p>
-          <p class="esim">{p.esim}</p>
-        </li>
-      ))}
-    </ol>
   </section>
 
   <section class="llmops" aria-labelledby="llmops">
@@ -122,22 +174,57 @@ const mallit: [string, string[]][] = [
     </dl>
   </section>
 
-  <section class="taulut" aria-labelledby="pino">
-    <h2 id="pino">Pino</h2>
-    <dl class="rivit">
-      {pino.map(([a, osat]) => (
-        <div>
-          <dt>{a}</dt>
-          <dd>{osat.map((o, i) => (<Fragment><span class={o.includes(" ") ? undefined : "osa"}>{o}</span>{i < osat.length - 1 && ", "}</Fragment>))}</dd>
-        </div>
-      ))}
-    </dl>
+  <section class="turvarajat" aria-labelledby="turvarajat">
+    <h2 id="turvarajat">Turvarajat kielimallin ympärillä</h2>
+    <figure class="kaavio">
+      <div class="kulku">
+        <span class="paa">Nuoren viesti</span>
+        {vaiheet.map((v) => (
+          <Fragment>
+            <span class="nuoli" aria-hidden="true">→</span>
+            <div class="vaihe">
+              <div class="ok">
+                <p class="nro">{v.nro}</p>
+                <p class="ots">{v.nimi}</p>
+                <p class="tark">{v.mita}</p>
+              </div>
+              <span class="liitos" aria-hidden="true"></span>
+              <div class="jos">
+                <p class="ehto">{v.jos}</p>
+                <p>{v.silloin}</p>
+              </div>
+            </div>
+          </Fragment>
+        ))}
+        <span class="nuoli" aria-hidden="true">→</span>
+        <span class="paa">Vastaus</span>
+      </div>
+      <figcaption>Koodi ohjaa, malli tuo sisällön. <a href="/xraise">Koko XRAISE-tapaus</a></figcaption>
+    </figure>
   </section>
 
-  <section class="taulut" aria-labelledby="mallit">
-    <h2 id="mallit">Mallit omalla raudalla</h2>
+  <section class="periaate" aria-labelledby="periaate">
+    <div>
+      <h2 id="periaate">Kun jokin menee pieleen</h2>
+      <p class="johdanto">
+        En korjaa vain sitä yhtä virhettä. Etsin juurisyyn ja korjaan sen niin korkealla tasolla kuin pystyn,
+        jotta sama virhe ei voi enää toistua.
+      </p>
+    </div>
+    <ol class="pyramidi" aria-label="Tasot, joilla virhe torjutaan, vahvimmasta viimeiseen varmistukseen">
+      {kerrokset.map((k, i) => (
+        <li class="kerros" style={`--i: ${i}`}>
+          <span class="kerros-nimi">{k.nimi}</span>
+          {k.mita && <span class="kerros-mita">{k.mita}</span>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="taulut" aria-labelledby="pino">
+    <h2 id="pino">Pino ja mallit</h2>
     <dl class="rivit">
-      {mallit.map(([a, osat]) => (
+      {pino.map(([a, osat]) => (
         <div>
           <dt>{a}</dt>
           <dd>{osat.map((o, i) => (<Fragment><span class={o.includes(" ") ? undefined : "osa"}>{o}</span>{i < osat.length - 1 && ", "}</Fragment>))}</dd>
@@ -175,6 +262,7 @@ const mallit: [string, string[]][] = [
 <style>
   section + section { margin-top: clamp(3.5rem, 8vw, 6.5rem); }
 
+  /* Avaus */
   .avaus {
     display: grid;
     gap: 2.5rem 4rem;
@@ -184,7 +272,39 @@ const mallit: [string, string[]][] = [
   @media (min-width: 60rem) {
     .avaus { grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); }
   }
-  .avaus h1 { max-width: 16ch; }
+  .avaus-teksti { container-type: inline-size; }
+  .iskulause {
+    font-family: var(--otsikko);
+    font-stretch: 85%;
+    font-weight: 650;
+    font-size: 1.15rem;
+    color: var(--petrooli);
+    margin-bottom: 0.6rem;
+  }
+  .avaus h1 { max-width: 15ch; }
+
+  .luvut {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
+    margin: 2.25rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--muste);
+  }
+  @container (min-width: 38rem) {
+    .luvut { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .luvut dt {
+    font-family: var(--otsikko);
+    font-weight: 800;
+    font-stretch: 75%;
+    font-size: clamp(2rem, 1.2vw + 1.4rem, 2.75rem);
+    line-height: 1;
+    color: var(--petrooli);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .luvut dd { margin: 0.4rem 0 0; font-size: 0.95rem; line-height: 1.35; color: var(--grafiitti); }
 
   .minusta { display: grid; gap: 1rem; max-width: var(--mitta); }
   .minusta h2, .nyt h2 { margin-bottom: 0.25rem; }
@@ -199,77 +319,26 @@ const mallit: [string, string[]][] = [
   .nyt dt { font-family: var(--otsikko); font-weight: 700; font-stretch: 90%; line-height: 1.25; }
   .nyt dd { margin: 0.15rem 0 0; color: var(--grafiitti); font-size: 0.95rem; line-height: 1.4; }
 
-  .johdanto { max-width: 52ch; margin-top: 0.75rem; }
-
-  .porras {
-    list-style: none;
-    padding: 0;
-    margin: 2.25rem 0 0;
-    display: grid;
-    gap: 1.5rem 1.25rem;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto auto auto auto;
-  }
-  /* Subgrid pitää palkkien alareunat samalla viivalla, vaikka otsikot rivittyvät eri tavoin */
-  .porras li {
-    display: grid;
-    grid-row: span 4;
-    grid-template-rows: subgrid;
-    row-gap: 0.3rem;
-  }
-  .palkki { align-self: end; }
-  .palkki {
-    height: calc(var(--aste) * clamp(2.5rem, 6vw, 4.5rem));
-    background: color-mix(in srgb, var(--petrooli) calc(30% + var(--aste) * 23%), var(--paperi));
-    border-radius: 3px 3px 0 0;
-    margin-bottom: 0.75rem;
-    transform-origin: bottom;
-    animation: nouse 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    animation-delay: calc(var(--aste) * 140ms + 200ms);
-  }
-  @keyframes nouse { from { transform: scaleY(0); } }
-  .taso {
-    font-family: var(--otsikko);
-    font-weight: 760;
-    font-stretch: 85%;
-    font-size: clamp(1.05rem, 1vw + 0.8rem, 1.35rem);
-    line-height: 1.15;
-  }
-  .arvio { color: var(--petrooli); font-family: var(--otsikko); font-stretch: 90%; }
-  .esim { color: var(--grafiitti); font-size: 0.95rem; line-height: 1.45; }
-  @media (max-width: 40rem) {
-    .porras { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-    .porras li {
-      grid-row: auto;
-      grid-template-rows: none;
-      grid-template-columns: 4.5rem minmax(0, 1fr);
-      column-gap: 1rem;
-      align-items: start;
-    }
-    .palkki {
-      grid-row: span 3;
-      height: auto;
-      align-self: stretch;
-      min-height: 4rem;
-      width: calc(var(--aste) * 1.5rem);
-      border-radius: 3px;
-      margin: 0;
-      transform-origin: left;
-      animation-name: levene;
-    }
-    @keyframes levene { from { transform: scaleX(0); } }
-  }
-
+  /* Työt pikkukuvin */
   .tyot ul { list-style: none; padding: 0; margin-top: 1.25rem; border-top: 2px solid var(--muste); }
   .tyot li { border-bottom: 1px solid var(--viiva); }
   .tyot a {
     display: grid;
-    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
-    gap: 0.25rem 2rem;
-    align-items: baseline;
-    padding: 1.1rem 0;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.3rem 1rem;
+    align-items: start;
+    padding: 1rem 0;
     color: inherit;
     text-decoration: none;
+  }
+  .tyot .pikku { grid-row: span 2; }
+  @media (min-width: 48rem) {
+    .tyot a {
+      grid-template-columns: 9.5rem minmax(0, 13rem) minmax(0, 1fr);
+      gap: 0.25rem 1.75rem;
+      align-items: center;
+    }
+    .tyot .pikku { grid-row: auto; }
   }
   .tyot a:hover .nimi { color: var(--petrooli); text-decoration: underline; text-decoration-thickness: 2px; }
   .tyot .nimi {
@@ -280,10 +349,42 @@ const mallit: [string, string[]][] = [
     line-height: 1.1;
   }
   .tyot .mita { color: var(--grafiitti); max-width: var(--mitta); }
-  @media (max-width: 48rem) {
-    .tyot a { grid-template-columns: minmax(0, 1fr); }
-  }
 
+  .pikku {
+    aspect-ratio: 16 / 10;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--pinta);
+    display: grid;
+    place-items: center;
+  }
+  .pikku img { width: 100%; height: 100%; object-fit: cover; object-position: left top; display: block; }
+  .pikku.luku {
+    background: var(--petrooli);
+    color: var(--paperi);
+    font-family: var(--otsikko);
+    font-stretch: 75%;
+    font-weight: 800;
+    font-size: 1.1rem;
+    line-height: 1;
+    text-align: center;
+    padding: 0.5rem;
+    align-content: center;
+  }
+  .pikku.luku small {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 650;
+    font-stretch: 90%;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    margin-top: 0.3rem;
+  }
+  .pikku.hiljainen { background: var(--pinta); color: var(--grafiitti); }
+  @media (min-width: 48rem) { .pikku.luku { font-size: 1.5rem; } }
+
+  /* Rivit: LLM Ops sekä pino ja mallit */
   .rivit { margin: 1.25rem 0 0; display: grid; gap: 1.1rem; max-width: 52rem; }
   .rivit > div {
     display: grid;
@@ -294,10 +395,163 @@ const mallit: [string, string[]][] = [
   .rivit dd { margin: 0; }
   @media (max-width: 40rem) { .rivit > div { grid-template-columns: minmax(0, 1fr); } }
 
-  /* Pino ja mallit: tiiviimpi, viivoin eroteltu lista, nimet eivät katkea tavuviivasta */
   .taulut .rivit { gap: 0; border-top: 2px solid var(--muste); }
   .taulut .rivit > div { padding: 0.6rem 0; border-bottom: 1px solid var(--viiva); }
   .taulut dd { font-family: var(--otsikko); font-stretch: 94%; }
   .osa { white-space: nowrap; }
-  section.taulut + section.taulut { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+
+  /* Turvarajat: pystyssä kapealla, vaakana leveällä */
+  .kaavio { margin: 1.5rem 0 0; }
+  .kulku { display: flex; flex-direction: column; align-items: stretch; gap: 0.4rem; }
+  .paa {
+    align-self: flex-start;
+    font-family: var(--otsikko);
+    font-stretch: 88%;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: 2px solid var(--muste);
+    border-radius: 999px;
+    padding: 0.45rem 0.9rem;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .nuoli {
+    align-self: flex-start;
+    margin-left: 1.2rem;
+    transform: rotate(90deg);
+    line-height: 1;
+    color: var(--petrooli);
+    font-family: var(--otsikko);
+    font-weight: 800;
+    font-size: 1.3rem;
+  }
+  .vaihe { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .vaihe p { margin: 0; }
+  .ok {
+    border: 2px solid var(--petrooli);
+    background: var(--petrooli-vaalea);
+    border-radius: 6px 6px 0 0;
+    padding: 0.75rem 0.9rem;
+  }
+  .nro {
+    font-family: var(--otsikko);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--petrooli);
+  }
+  .ots { font-family: var(--otsikko); font-weight: 780; font-stretch: 85%; font-size: 1.15rem; line-height: 1.15; margin-top: 0.15rem; }
+  .tark { font-size: 0.9rem; line-height: 1.4; color: var(--grafiitti); margin-top: 0.35rem; }
+  .liitos { display: none; }
+  .jos {
+    border: 2px dashed var(--meripihka);
+    border-top: 0;
+    background: var(--meripihka-pinta);
+    border-radius: 0 0 6px 6px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .ehto {
+    font-family: var(--otsikko);
+    font-stretch: 88%;
+    font-weight: 700;
+    color: var(--meripihka);
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.15rem;
+  }
+  .kaavio figcaption { margin-top: 1rem; font-size: 0.95rem; color: var(--grafiitti); }
+  .kaavio figcaption a { white-space: nowrap; }
+
+  @media (min-width: 30rem) {
+    .vaihe { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .ok { border-radius: 6px 0 0 6px; }
+    .jos { border-top: 2px dashed var(--meripihka); border-left: 0; border-radius: 0 6px 6px 0; }
+  }
+  @media (min-width: 64rem) {
+    .kulku {
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
+      grid-template-rows: auto auto auto;
+      column-gap: 0.6rem;
+      row-gap: 0;
+      align-items: stretch;
+    }
+    .paa, .nuoli { grid-row: 1; align-self: center; margin: 0; transform: none; }
+    .vaihe { grid-row: 1 / 4; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
+    .ok { border-radius: 6px; }
+    .liitos {
+      display: block;
+      justify-self: center;
+      width: 0;
+      min-height: 1.4rem;
+      border-left: 2px dashed var(--meripihka);
+      position: relative;
+    }
+    .liitos::after {
+      content: "";
+      position: absolute;
+      left: -6px;
+      bottom: -2px;
+      border: 5px solid transparent;
+      border-top: 7px solid var(--meripihka);
+    }
+    .jos { border: 2px dashed var(--meripihka); border-radius: 6px; }
+  }
+
+  /* Kun jokin menee pieleen: käänteinen pyramidi */
+  .periaate { display: grid; gap: 2rem 4rem; grid-template-columns: minmax(0, 1fr); align-items: center; }
+  @media (min-width: 60rem) {
+    .periaate { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
+  }
+  .johdanto { max-width: 52ch; margin-top: 0.75rem; }
+
+  .pyramidi {
+    --karki: 40%;
+    --korkeus: 4.6rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: 44rem;
+    width: 100%;
+  }
+  @media (min-width: 40rem) { .pyramidi { --karki: 18%; --korkeus: 4.9rem; } }
+  .kerros {
+    /* Jokaisen kerroksen ylä- ja alaleveys samalta suoralta, joten reunat jatkuvat katkeamatta */
+    --yla: calc(100% - var(--i) * (100% - var(--karki)) / 5);
+    --ala: calc(100% - (var(--i) + 1) * (100% - var(--karki)) / 5);
+    --kapein: calc(var(--yla) - (var(--yla) - var(--ala)) * 0.8);
+    height: var(--korkeus);
+    clip-path: polygon(
+      calc(50% - var(--yla) / 2) 0,
+      calc(50% + var(--yla) / 2) 0,
+      calc(50% + var(--ala) / 2) 100%,
+      calc(50% - var(--ala) / 2) 100%
+    );
+    background:
+      linear-gradient(to top, var(--paperi) 3px, transparent 3px),
+      color-mix(in srgb, var(--petrooli) calc(52% - var(--i) * 10%), var(--paperi));
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.15rem;
+    text-align: center;
+    padding: 0 calc(50% - var(--kapein) / 2 + 0.5rem) 3px;
+  }
+  .kerros-nimi {
+    font-family: var(--otsikko);
+    font-weight: 780;
+    font-stretch: 85%;
+    font-size: clamp(1.05rem, 0.6vw + 0.9rem, 1.35rem);
+    line-height: 1.1;
+  }
+  .kerros-mita {
+    font-family: var(--otsikko);
+    font-stretch: 90%;
+    font-size: 0.85rem;
+    line-height: 1.25;
+  }
 </style>

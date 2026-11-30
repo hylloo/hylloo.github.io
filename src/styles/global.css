@@ -10,6 +10,8 @@
   --petrooli: #0e5a6e;
   --petrooli-vaalea: #cfe2e6;
   --merkki: #f2d27a;
+  --meripihka: #855a00;
+  --meripihka-pinta: #f6ecd2;
 
   --otsikko: "Archivo Variable", "Arial Narrow", sans-serif;
   --leipa: "Source Serif 4 Variable", Georgia, serif;
@@ -30,6 +32,8 @@
     --petrooli: #6cc0d4;
     --petrooli-vaalea: #173a44;
     --merkki: #6b5310;
+    --meripihka: #e3b55a;
+    --meripihka-pinta: #2b2412;
   }
 }
 
