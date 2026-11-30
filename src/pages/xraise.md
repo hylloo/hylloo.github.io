@@ -34,10 +34,12 @@ valmentajaa, vaan antaa hänelle pohjan.
 
 **Valmennusreitti.** Nuori etenee viisi vaihetta: tunnistaa vahvuutensa, syventää niitä, suunnittelee,
 toteuttaa ja valitsee seuraavan askeleen. Jokaisessa vaiheessa hän voi jutella tekoälyn kanssa tai pyytää
-valmentajan keskusteluun. Tulevaisuuskortti kokoaa vaiheiden tulokset yhteen.
+valmentajan keskusteluun. Tulevaisuuskortti kokoaa vaiheiden tulokset yhteen. Koko matkasta syntyy
+raportti.
 
 **Työkalut.** CV-työkalu, saatekirje, työhaastattelun harjoittelu, yritysidean sparraus, pääsykokeisiin
-valmistautuminen ja ammattien tutkiminen. Lisäksi työkalupakki, johon on koottu arvioituja tekoälytyökaluja
+valmistautuminen ja ammattien tutkiminen. Kaikki ne nojaavat nuoren omiin vastauksiin ja päätöksiin.
+Lisäksi työkalupakki, johon on koottu arvioituja tekoälytyökaluja
 opiskeluun ja työhön.
 
 **Valmentajan näkymä.** Valmentaja näkee nuoren reitin, tulokset ja työkalujen käytön, ja saa niistä pohjan
