@@ -1,0 +1,459 @@
+---
+import Sivu from "../layouts/Sivu.astro";
+import { ETUSIVU } from "../data/etusivu";
+import type { Kieli } from "../data/reitit";
+
+interface Props {
+  kieli: Kieli;
+}
+
+const { kieli } = Astro.props;
+const s = ETUSIVU[kieli];
+---
+<Sivu lang={s.lang} kuvaus={s.kuvaus}>
+  <section class="avaus">
+    <div class="avaus-teksti">
+      <p class="iskulause">{s.iskulause}</p>
+      <h1>{s.otsikko}</h1>
+      <dl class="luvut">
+        {s.luvut.map((l) => (
+          <div>
+            <dt class="luku">{l.luku}</dt>
+            <dd>{l.selite}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <aside class="nyt" aria-labelledby="nyt">
+      <h2 id="nyt">{s.nytOtsikko}</h2>
+      <dl>
+        {s.nyt.map((r) => (
+          <div>
+            <dt>{r.missa}</dt>
+            <dd>{r.mita}</dd>
+          </div>
+        ))}
+      </dl>
+      <div class="tausta">
+        <h3 id="tausta">{s.taustaOtsikko}</h3>
+        <dl>
+          {s.tausta.map((r) => (
+            <div>
+              <dt>{r.missa}</dt>
+              <dd>{r.mita}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </aside>
+  </section>
+
+  <section class="tyot" aria-labelledby="tyot">
+    <h2 id="tyot">{s.tyotOtsikko}</h2>
+    <ul>
+      {s.tyot.map((t) => (
+        <li>
+          <a href={t.href}>
+            {t.kuva ? (
+              <span class="pikku">
+                <img src={t.kuva.src} alt="" width={t.kuva.leveys} height={t.kuva.korkeus} loading="lazy" decoding="async" style={t.kuva.rajaus && `object-position: ${t.kuva.rajaus}`} />
+              </span>
+            ) : (
+              <span class:list={["pikku", "luku", { hiljainen: t.hiljainen }]} aria-hidden="true">
+                {t.luku}<small>{t.yksikko}</small>
+              </span>
+            )}
+            <span class="nimi">{t.nimi}</span>
+            <span class="mita">{t.mita}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="llmops" aria-labelledby="llmops">
+    <h2 id="llmops">{s.llmopsOtsikko}</h2>
+    <dl class="rivit">
+      {s.llmops.map((r) => (
+        <div>
+          <dt>{r.mika}</dt>
+          <dd>{r.miten}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="turvarajat" aria-labelledby="turvarajat">
+    <h2 id="turvarajat">{s.turvarajatOtsikko}</h2>
+    <figure class="kaavio">
+      <div class="kulku">
+        <span class="paa">{s.turvarajatAlku}</span>
+        {s.vaiheet.map((v) => (
+          <Fragment>
+            <span class="nuoli" aria-hidden="true">→</span>
+            <div class="vaihe">
+              <div class="ok">
+                <p class="nro">{v.nro}</p>
+                <p class="ots">{v.nimi}</p>
+                <p class="tark">{v.mita}</p>
+              </div>
+              <span class="liitos" aria-hidden="true"></span>
+              <div class="jos">
+                <p class="ehto">{v.jos}</p>
+                <p>{v.silloin}</p>
+              </div>
+            </div>
+          </Fragment>
+        ))}
+        <span class="nuoli" aria-hidden="true">→</span>
+        <span class="paa">{s.turvarajatLoppu}</span>
+      </div>
+      <figcaption>{s.turvarajatTeksti} <a href={s.turvarajatLinkkiHref}>{s.turvarajatLinkkiTeksti}</a></figcaption>
+    </figure>
+  </section>
+
+  <section class="periaate" aria-labelledby="periaate">
+    <div>
+      <h2 id="periaate">{s.periaateOtsikko}</h2>
+      <p class="johdanto">{s.periaateJohdanto}</p>
+    </div>
+    <ol class="pyramidi" aria-label={s.pyramidiAria}>
+      {s.kerrokset.map((k, i) => (
+        <li class="kerros" style={`--i: ${i}`}>
+          <span class="kerros-nimi">{k.nimi}</span>
+          {k.mita && <span class="kerros-mita">{k.mita}</span>}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="taulut" aria-labelledby="pino">
+    <h2 id="pino">{s.pinoOtsikko}</h2>
+    <dl class="rivit">
+      {s.pino.map(([a, osat]) => (
+        <div>
+          <dt>{a}</dt>
+          <dd>{osat.map((o, i) => (<Fragment><span class={o.includes(" ") ? undefined : "osa"}>{o}</span>{i < osat.length - 1 && ", "}</Fragment>))}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="minusta" aria-labelledby="minusta">
+    <h2 id="minusta">{s.minustaOtsikko}</h2>
+    {s.minusta.map((k) => (
+      <p>{k}</p>
+    ))}
+  </section>
+</Sivu>
+
+<style>
+  section + section { margin-top: clamp(3.5rem, 8vw, 6.5rem); }
+
+  /* Avaus */
+  .avaus {
+    display: grid;
+    gap: 2.5rem 4rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  @media (min-width: 60rem) {
+    .avaus { grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); }
+  }
+  .avaus-teksti { container-type: inline-size; }
+  .iskulause {
+    font-family: var(--otsikko);
+    font-stretch: 85%;
+    font-weight: 650;
+    font-size: 1.15rem;
+    color: var(--petrooli);
+    margin-bottom: 0.6rem;
+  }
+  .avaus h1 { max-width: 15ch; }
+
+  .luvut {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1.5rem;
+    margin: 2.25rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--muste);
+  }
+  @container (min-width: 38rem) {
+    .luvut { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .luvut dt {
+    font-family: var(--otsikko);
+    font-weight: 800;
+    font-stretch: 75%;
+    font-size: clamp(2rem, 1.2vw + 1.4rem, 2.75rem);
+    line-height: 1;
+    color: var(--petrooli);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .luvut dd { margin: 0.4rem 0 0; font-size: 0.95rem; line-height: 1.35; color: var(--grafiitti); }
+
+  .minusta { display: grid; gap: 1rem; max-width: var(--mitta); }
+  .minusta h2, .nyt h2 { margin-bottom: 0.25rem; }
+
+  .nyt {
+    align-self: start;
+    background: var(--pinta);
+    padding: 1.25rem 1.5rem 1.5rem;
+    border-radius: 4px;
+  }
+  .nyt dl { margin: 0.75rem 0 0; display: grid; gap: 1rem; }
+  .nyt dt { font-family: var(--otsikko); font-weight: 700; font-stretch: 90%; line-height: 1.25; }
+  .nyt dd { margin: 0.15rem 0 0; color: var(--grafiitti); font-size: 0.95rem; line-height: 1.4; }
+  .tausta {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--viiva);
+  }
+  .tausta h3 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--grafiitti);
+  }
+  .tausta dl { margin-top: 0.5rem; }
+  .tausta dt { font-size: 0.95rem; font-weight: 650; }
+  .tausta dd { font-size: 0.9rem; }
+
+  /* Työt pikkukuvin */
+  .tyot ul { list-style: none; padding: 0; margin-top: 1.25rem; border-top: 2px solid var(--muste); }
+  .tyot li { border-bottom: 1px solid var(--viiva); }
+  .tyot a {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.3rem 1rem;
+    align-items: start;
+    padding: 1rem 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .tyot .pikku { grid-row: span 2; }
+  @media (min-width: 48rem) {
+    .tyot a {
+      grid-template-columns: 9.5rem minmax(0, 13rem) minmax(0, 1fr);
+      gap: 0.25rem 1.75rem;
+      align-items: center;
+    }
+    .tyot .pikku { grid-row: auto; }
+  }
+  .tyot a:hover .nimi { color: var(--petrooli); text-decoration: underline; text-decoration-thickness: 2px; }
+  .tyot .nimi {
+    font-family: var(--otsikko);
+    font-weight: 780;
+    font-stretch: 82%;
+    font-size: 1.4rem;
+    line-height: 1.1;
+  }
+  .tyot .mita { color: var(--grafiitti); max-width: var(--mitta); }
+
+  .pikku {
+    aspect-ratio: 16 / 10;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--pinta);
+    display: grid;
+    place-items: center;
+  }
+  .pikku img { width: 100%; height: 100%; object-fit: cover; object-position: left top; display: block; }
+  .pikku.luku {
+    background: var(--petrooli);
+    color: var(--paperi);
+    font-family: var(--otsikko);
+    font-stretch: 75%;
+    font-weight: 800;
+    font-size: 1.1rem;
+    line-height: 1;
+    text-align: center;
+    padding: 0.5rem;
+    align-content: center;
+  }
+  .pikku.luku small {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 650;
+    font-stretch: 90%;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    margin-top: 0.3rem;
+  }
+  .pikku.hiljainen { background: var(--pinta); color: var(--grafiitti); }
+  @media (min-width: 48rem) { .pikku.luku { font-size: 1.5rem; } }
+
+  /* Rivit: LLM Ops sekä pino ja mallit */
+  .rivit { margin: 1.25rem 0 0; display: grid; gap: 1.1rem; max-width: 52rem; }
+  .rivit > div {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: 0.25rem 2rem;
+  }
+  .rivit dt { font-family: var(--otsikko); font-weight: 720; font-stretch: 88%; }
+  .rivit dd { margin: 0; }
+  @media (max-width: 40rem) { .rivit > div { grid-template-columns: minmax(0, 1fr); } }
+
+  .taulut .rivit { gap: 0; border-top: 2px solid var(--muste); }
+  .taulut .rivit > div { padding: 0.6rem 0; border-bottom: 1px solid var(--viiva); }
+  .taulut dd { font-family: var(--otsikko); font-stretch: 94%; }
+  .osa { white-space: nowrap; }
+
+  /* Turvarajat: pystyssä kapealla, vaakana leveällä */
+  .kaavio { margin: 1.5rem 0 0; }
+  .kulku { display: flex; flex-direction: column; align-items: stretch; gap: 0.4rem; }
+  .paa {
+    align-self: flex-start;
+    font-family: var(--otsikko);
+    font-stretch: 88%;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border: 2px solid var(--muste);
+    border-radius: 999px;
+    padding: 0.45rem 0.9rem;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .nuoli {
+    align-self: flex-start;
+    margin-left: 1.2rem;
+    transform: rotate(90deg);
+    line-height: 1;
+    color: var(--petrooli);
+    font-family: var(--otsikko);
+    font-weight: 800;
+    font-size: 1.3rem;
+  }
+  .vaihe { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .vaihe p { margin: 0; }
+  .ok {
+    border: 2px solid var(--petrooli);
+    background: var(--petrooli-vaalea);
+    border-radius: 6px 6px 0 0;
+    padding: 0.75rem 0.9rem;
+  }
+  .nro {
+    font-family: var(--otsikko);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--petrooli);
+  }
+  .ots { font-family: var(--otsikko); font-weight: 780; font-stretch: 85%; font-size: 1.15rem; line-height: 1.15; margin-top: 0.15rem; }
+  .tark { font-size: 0.9rem; line-height: 1.4; color: var(--grafiitti); margin-top: 0.35rem; }
+  .liitos { display: none; }
+  .jos {
+    border: 2px dashed var(--meripihka);
+    border-top: 0;
+    background: var(--meripihka-pinta);
+    border-radius: 0 0 6px 6px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  .ehto {
+    font-family: var(--otsikko);
+    font-stretch: 88%;
+    font-weight: 700;
+    color: var(--meripihka);
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.15rem;
+  }
+  .kaavio figcaption { margin-top: 1rem; font-size: 0.95rem; color: var(--grafiitti); }
+  .kaavio figcaption a { white-space: nowrap; }
+
+  @media (min-width: 30rem) {
+    .vaihe { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .ok { border-radius: 6px 0 0 6px; }
+    .jos { border-top: 2px dashed var(--meripihka); border-left: 0; border-radius: 0 6px 6px 0; }
+  }
+  @media (min-width: 64rem) {
+    .kulku {
+      display: grid;
+      grid-template-columns: auto auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto auto;
+      grid-template-rows: auto auto auto;
+      column-gap: 0.6rem;
+      row-gap: 0;
+      align-items: stretch;
+    }
+    .paa, .nuoli { grid-row: 1; align-self: center; margin: 0; transform: none; }
+    .vaihe { grid-row: 1 / 4; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
+    .ok { border-radius: 6px; }
+    .liitos {
+      display: block;
+      justify-self: center;
+      width: 0;
+      min-height: 1.4rem;
+      border-left: 2px dashed var(--meripihka);
+      position: relative;
+    }
+    .liitos::after {
+      content: "";
+      position: absolute;
+      left: -6px;
+      bottom: -2px;
+      border: 5px solid transparent;
+      border-top: 7px solid var(--meripihka);
+    }
+    .jos { border: 2px dashed var(--meripihka); border-radius: 6px; }
+  }
+
+  /* Kun jokin menee pieleen: käänteinen pyramidi */
+  .periaate { display: grid; gap: 2rem 4rem; grid-template-columns: minmax(0, 1fr); align-items: center; }
+  @media (min-width: 60rem) {
+    .periaate { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
+  }
+  .johdanto { max-width: 52ch; margin-top: 0.75rem; }
+
+  .pyramidi {
+    --karki: 40%;
+    --korkeus: 4.6rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-width: 44rem;
+    width: 100%;
+  }
+  @media (min-width: 40rem) { .pyramidi { --karki: 18%; --korkeus: 4.9rem; } }
+  .kerros {
+    --yla: calc(100% - var(--i) * (100% - var(--karki)) / 5);
+    --ala: calc(100% - (var(--i) + 1) * (100% - var(--karki)) / 5);
+    --kapein: calc(var(--yla) - (var(--yla) - var(--ala)) * 0.8);
+    height: var(--korkeus);
+    clip-path: polygon(
+      calc(50% - var(--yla) / 2) 0,
+      calc(50% + var(--yla) / 2) 0,
+      calc(50% + var(--ala) / 2) 100%,
+      calc(50% - var(--ala) / 2) 100%
+    );
+    background:
+      linear-gradient(to top, var(--paperi) 3px, transparent 3px),
+      color-mix(in srgb, var(--petrooli) calc(52% - var(--i) * 10%), var(--paperi));
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.15rem;
+    text-align: center;
+    padding: 0 calc(50% - var(--kapein) / 2 + 0.5rem) 3px;
+  }
+  .kerros-nimi {
+    font-family: var(--otsikko);
+    font-weight: 780;
+    font-stretch: 85%;
+    font-size: clamp(1.05rem, 0.6vw + 0.9rem, 1.35rem);
+    line-height: 1.1;
+  }
+  .kerros-mita {
+    font-family: var(--otsikko);
+    font-stretch: 90%;
+    font-size: 0.85rem;
+    line-height: 1.25;
+  }
+</style>

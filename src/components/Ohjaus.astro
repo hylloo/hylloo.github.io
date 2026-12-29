@@ -1,0 +1,21 @@
+---
+const { kohde, otsikko = "Redirecting" } = Astro.props;
+const url = `https://hylloo.github.io${kohde}`;
+---
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{otsikko}: Iiro Pitkänen</title>
+    <meta http-equiv="refresh" content={`0; url=${kohde}`} />
+    <link rel="canonical" href={url} />
+    <meta name="robots" content="noindex" />
+    <script is:inline define:vars={{ kohde }}>
+      window.location.replace(kohde);
+    </script>
+  </head>
+  <body>
+    <p>Sivu on siirtynyt osoitteeseen <a href={kohde}>{kohde}</a>.</p>
+  </body>
+</html>

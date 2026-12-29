@@ -1,18 +1,23 @@
 ---
-layout: ../layouts/Tapaus.astro
+layout: ../../layouts/Tapaus.astro
 title: "Ovivalitsin"
-kuvaus: "Oven tunnistus puhelimen selaimessa, kuva ei lähde laitteelta."
+lang: fi
+kuvaus: "Selaimen ja mobiilin ovivalitsin (v2.0 julkaistu jälleenmyyjille), omat ONNX-mallit laitteella hintaan 0 €/pyyntö."
 ---
 
 # Ovivalitsin: tekoäly, joka toimii asiakkaan selaimessa
 
-**Rooli:** tutkimus, määrittely, data ja testit; toteutus agenttien kanssa. **Aika:** prototyyppi
-LUT-hankkeessa, v1 ja v2 asiakastoimeksiantona. **Mittakaava:** 402 PR:ää, 1 332 committia.
+**Rooli:** tutkimus, määrittely, data, koulutus ja validointi; toteutus agenttien kanssa. **Aika:** LUT-hankkeen prototyyppi, sitten v1 ja v2.0 asiakastoimeksiantona. **Tila:** v2.0 **julkaistu** jälleenmyyjille. **Mittakaava:** 473 PR:ää (408 yhdistetty), 1 426 committia, 253 testitiedostoa (web) sekä 38 yhdistettyä PR:ää ja 39 testitiedostoa (`pihla-mob`, React Native).
 
 ## Ongelma
 
-Ovien ostajan pitää nähdä, miltä uusi ovi näyttää omassa talossa. Asiakas ottaa kuvan ulko-ovestaan,
-tekoäly löytää oven kulmat, ja asiakas kokeilee eri malleja, värejä, laseja ja heloja omassa kuvassaan.
+Ovien ostajan pitää nähdä, miltä uusi ovi näyttää omassa talossa ennen tilausta. Asiakas ottaa kuvan ulko-ovestaan, laitteella ajettava tekoäly löytää oven kulmat, ja asiakas kokeilee eri malleja, värejä, laseja, heloja, kehyksiä ja kätisyyttä reaaliajassa.
+
+## Liiketoiminta- ja insinöörivaikutus
+
+- **0 €/pyyntö inferenssikustannus:** kolme pientä ONNX Runtime WASM -mallia (alle 20 Mt kukin) pyörii kokonaan asiakkaan puhelimen selaimessa. Ei GPU-skaalauskustannuksia kampanjapiikeissä eikä verkkolatenssia kuville.
+- **Kuva ei lähde laitteelta:** asiakaskuvat pysyvät paikallisesti selaimessa (ja `pihla-mob`-betatelemetria on opt-in ilman kuvia, ellei käyttäjä erikseen lähetä virheraporttia).
+- **Prototyypistä tuotantoon:** viety tutkimushankkeen prototyypistä v1:n kautta jälleenmyyjien v2.0-tuotantoon.
 
 <div class="galleria">
 <figure>
@@ -25,25 +30,20 @@ tekoäly löytää oven kulmat, ja asiakas kokeilee eri malleja, värejä, lasej
 </figure>
 <figure class="leve">
 <a href="/kuvat/ovi-v2.webp"><img src="/kuvat/ovi-v2.webp" width="1600" height="707" loading="lazy" alt="Ovivalitsin v2: musta ovi muokattuna talon kuvaan, oikealla valinnat mallille, värille, lasille, kahvalle ja kehyksille." /></a>
-<figcaption>v2: malli, väri, lasi, kahva, kehykset ja kätisyys samassa näkymässä.</figcaption>
+<figcaption>v2.0: malli, väri, lasi, kahva, kehykset, sisävalo ja kätisyys samassa näkymässä.</figcaption>
 </figure>
 </div>
 
 ## Rajoitteet
 
-- **Kuva ei lähde laitteelta:** tunnistus ajetaan kokonaan selaimessa, ilman palvelinta.
-- **Mallin pitää olla pieni:** puhelimen selain ei jaksa ajaa isoa mallia. Käytössä on kolme alle 20 Mt:n
-  mallia.
-- **Valmista ratkaisua ei ollut:** kävin alan tutkimukset ja valmiit mallit läpi kahteen kertaan, mutta
-  yksikään malli ei ollut yhtä aikaa riittävän tarkka ja tarpeeksi pieni.
-- **Valmiita ovikuvia ei ollut:** tein ovimallien kuvat itse käsin, koska kuvanmuokkaus tekoälyllä ei tuottanut
-  riittävää laatua.
+- **Ei palvelinpuolen kuvankäsittelyä:** tunnistus ajetaan kokonaan selaimessa ilman palvelinta.
+- **Pieni mallikoko:** puhelimen selain ei jaksa ajaa raskasta mallia; käytössä on kolme alle 20 Mt:n mallia SHA-256-manifestilla varmistettuna.
+- **Valmista mallia ei löytynyt:** kävin tutkimukset ja valmiit mallit läpi kahdesti, mutta yksikään ei ollut yhtä aikaa riittävän tarkka ja pieni.
+- **Puhtaat ovimallikuvat:** generatiivinen kuvanmuokkaus rikkoi ovien mittasuhteet, joten kuvakerrokset tuotettiin käsin siistiä uudelleenväritystä varten.
 
 ## Päätökset
 
-**Oma data ja oma malli.** Rakensin oman aineiston ja koulutin mallit omilla kuvilla. Aineistossa on
-250–300 kuvaa eri ovista ja eri tilanteista. Tunnistus on ketju, jossa pienet mallit hakevat ensin oven ja
-sitten sen kulmat.
+**Oma aineisto ja kaksivaiheinen malliketju.** Kokosin 250–300 oikean ulko-oven kuvaa eri valaistuksista ja kulmista ja koulutin kaksivaiheisen ketjun, joka etsii ensin oven ja tarkentaa sitten kulmat.
 
 <figure class="kaavio">
 <svg viewBox="0 0 480 680" role="img" aria-labelledby="tunnistus-otsikko">
@@ -93,7 +93,7 @@ sitten sen kulmat.
 <text x="314" y="181">ei ovea tai pieni ovi</text>
 </g>
 </svg>
-<figcaption>Tunnistusputki puhelimen selaimessa.</figcaption>
+<figcaption>Tunnistusputki puhelimen selaimessa ONNX Runtime WASMilla.</figcaption>
 </figure>
 
 <figure class="kaavio">
@@ -131,34 +131,27 @@ sitten sen kulmat.
 <figcaption>Asiakkaan polku kuvasta valmiiseen suunnitelmaan.</figcaption>
 </figure>
 
-**Luku ei ole totta ennen kuin se toistuu.** Tarkistuskerroksen hyvä tulos katosi päivää myöhemmin: sama
-komento antoi selvästi huonomman luvun. Selvitin syyn rivi riviltä. Gitissä oli eri mallitiedosto kuin se,
-jolla luku oli mitattu. Palautin oikean mallin, ja luku toistui täsmälleen. Sen jälkeen jokaiseen mittaukseen
-kirjataan mallitiedostojen tiivisteet, ja "portti läpi" -tulos ajetaan kolmesti ja sen pitää täsmätä
-bitilleen. Tämä on nyt automaattinen testi.
+**Luku ei ole totta ennen kuin se toistuu.** Tarkistuskerroksen hyvä tulos katosi päivää myöhemmin samalla komennolla. Syyn jäljitys rivi riviltä paljasti, että gitissä oli eri mallitiedosto kuin se, jolla tulos mitattiin. Oikean mallin palautuksen jälkeen luku toistui täsmälleen. Nyt jokaiseen mittaukseen kirjataan mallien SHA-256-tiivisteet, ja porttitesti ajetaan kolmesti bitilleen samaa tulosta vaatien.
 
-**Mallikehitys erillään tuotteesta.** Kehitin tekoälyn eri versioita omassa repossaan natiivina
-mobiilisovelluksena, jotta kokeilut eivät sekoitu asiakkaan sovellukseen. Tunnistuksen tulkintakoodi on
-jaettu webin kanssa, joten sama malli antaa molemmissa saman tuloksen.
+**Jaettu dekooderi natiivisovelluksen kanssa (`pihla-mob`).** Mallikokeilut tehdään erillisessä React Native 0.87.1 -repossa (`onnxruntime-react-native`), joka jakaa `onnxDecode.ts`-moduulin suoraan webin kanssa identtisten tulosten takaamiseksi.
 
-**Julkaisu ihmisen kautta.** Jokainen versio menee ensin testiympäristöön.
+**Julkaisu ihmisen kautta.** Versiot menevät testiympäristön kautta, ja julkaisuskripti tarkistaa `version.json`:n, commit-SHA:n, mallimanifestin ja 25 MiB:n kokorajan.
+
+## v2.0-nostot
+
+- **Valot sisällä:** näyttää lasiaukon valaistuksen ilman erillistä kuvaa.
+- **Mittojen varmuusmerkki:** erottaa tilaustiedoissa arvioidut ja käyttäjän varmistamat mitat.
+- **Karmi- ja levike-erottelu (`mittakorjaus.ts`):** huomioi smyygin, sivuikkunan ja parioven mitta-arviossa.
+- **Mobiilikäytettävyys ja palaute:** vähintään 44 px kosketusalueet, välitön syötetarkistus, kääntövahvistus ja tallennuskuittaus.
 
 ## Tulos
 
-- Toimii puhelimen selaimessa ilman palvelinta, myös asennettavana sovelluksena (PWA), testattu Androidilla
-  ja iOS:llä. Tavoite on, että se toimii myös noin kolme vuotta vanhalla puhelimella.
-- Oven mitat arvioidaan kuvasta, mediaanivirhe noin 5 cm 23 oikealla puhelinkuvalla
-- Tarkistuskerros: 11/12 katastrofivirhettä kiinni 8,8 %:n väärillä hälytyksillä (AUROC 0,95, 95 %:n
-  luottamusväli 0,87–1,00, pieni otos)
-- Tuotannossa, v2 julkaistaan jälleenmyyjille joulukuussa 2026
-- Betatestaajina myyjiä, jotka käyttävät sovellusta asiakkaan kanssa. Heidän palautteestaan tulivat
-  ominaisuudet ja käyttötilanteet, joita kehitys seuraa.
+- Toimii offline-valmiina PWA:na Androidilla ja iOS:llä, tavoitteena sujuvuus myös noin kolme vuotta vanhalla puhelimella
+- **0 €/pyyntö** palvelinpuolen inferenssikustannus; ei kuvien lähetystä palvelimelle
+- Oven mittojen mediaanivirhe noin 5 cm 23 oikealla puhelinkuvalla
+- Tarkistuskerros: 11/12 katastrofivirhettä kiinni 8,8 %:n väärillä hälytyksillä (AUROC 0,95, 95 %:n luottamusväli 0,87–1,00, pieni otos)
+- **v2.0 julkaistu** jälleenmyyjille, ohjattuna betatestaavien myyjien palautteella
 
 ## Mitä opin
 
-Opin kouluttamaan oman tekoälymallin ja parantamaan sitä versio versiolta. Opin myös, että monta pientä
-mallia, joilla kullakin on oma tehtävänsä, toimii paremmin kuin yksi iso.
-
-Pienellä aineistolla yksittäinen luku valehtelee helposti, joten raportoin luottamusvälin ja vaadin
-toistettavuuden ennen kuin kutsun mitään tulokseksi. Ja paras ratkaisu ei aina ole tekoäly: ovikuvat syntyivät
-parhaiten käsin.
+Monta pientä, rajattua mallia yhdistettynä geometriseen jälkikäsittelyyn voittaa mobiilissa yhden raskaan mallin. Pienellä aineistolla yksittäinen luku johtaa helposti harhaan, joten raportoin luottamusvälin ja vaadin toistettavuuden. Paras ratkaisu ei myöskään aina ole tekoäly: katalogin ovikerrokset syntyivät puhtaimmin käsin.

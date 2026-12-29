@@ -1,104 +1,80 @@
 ---
 layout: ../layouts/Tapaus.astro
 title: "XRAISE"
-kuvaus: "Tekoälyvalmentaja, jonka kanssa nuori selvittää vahvuutensa ja seuraavan askeleen."
+lang: en
+kuvaus: "Live AI career coach for young adults with offline safety classification, code-enforced attribution rules, and deterministic fact-checking."
 ---
 
-# XRAISE: tekoälyvalmentaja nuorille
+# XRAISE: AI career coach for young adults
 
-**Rooli:** tekninen vastaava LUT-yliopiston XRAISE-hankkeessa. Määrittelin, rakensin agenttien kanssa ja
-operoin palvelua. **Aika:** syyskuu 2026 alkaen. **Mittakaava:** 858 PR:ää, joista 793 yhdistetty,
-541 testitiedostoa. **Livenä:** [tyopaja.xraise.fi](https://tyopaja.xraise.fi)
+**Role:** Technical Lead in the EU-funded XRAISE project at LUT University. I specified, built with AI agents, and operate the production service. **Period:** September 2026 onward. **Scale:** 1,231 PRs (1,079 merged), 934 automated test files. **Live:** [tyopaja.xraise.fi](https://tyopaja.xraise.fi)
 
-## Ongelma
+## Problem
 
-XRAISE on EU:n rahoittama hanke (2026–2028), joka valmentaa 18–29-vuotiaita eteläkarjalaisia nuoria
-tekoälyn ja XR:n avulla kohti työtä tai opiskelua. Tarvittiin suomenkielinen työpaja, jossa nuori käy
-tekoälyn kanssa ohjatun keskustelun omista vahvuuksistaan ja valmentaja näkee tuloksen. Tekoäly ei korvaa
-valmentajaa, vaan antaa hänelle pohjan.
+XRAISE (2026 to 2028) coaches young adults aged 18 to 29 in South Karelia toward employment or education using AI and XR. The project needed a Finnish-language workshop app where a participant holds a guided AI conversation about their strengths and a human coach receives a structured foundation for follow-up. AI prepares the session rather than replacing the coach.
 
 <figure class="kuva">
-<a href="/kuvat/xraise-polku.webp"><img src="/kuvat/xraise-polku.webp" width="1600" height="585" alt="XRAISEn valmennusreitti: viisi vaihetta, joista ensimmäisessä nuori juttelee tekoälyn kanssa tai kysyy valmentajalta." /></a>
-<figcaption>Nuoren valmennusreitti: viisi vaihetta tunnistamisesta jatkopolkuun. Valmentajalta voi kysyä missä vaiheessa tahansa.</figcaption>
+<a href="/kuvat/xraise-polku.webp"><img src="/kuvat/xraise-polku.webp" width="1600" height="585" alt="XRAISE coaching path: five stages from identifying strengths to choosing next steps, with coach support available throughout." /></a>
+<figcaption>Five-stage coaching path from self-discovery to next steps. Participants can bring a human coach into the conversation at any stage.</figcaption>
 </figure>
 
-## Rajoitteet
+## Constraints
 
-- **Käyttäjät ovat nuoria, osa haavoittuvassa asemassa:** kriisitilanne pitää tunnistaa aina, myös silloin,
-  kun mallipalvelin on alhaalla.
-- **Kielimalli ei ole luotettava:** se voi jättää ohjeen huomiotta, keksiä tai palauttaa rikkinäistä dataa.
-- **Data pysyy omassa hallinnassa:** oletuksena malli ajetaan omalla raudalla, pilvi vain varalla.
-- **Palvelu on tuotannossa koko ajan,** ja palvelin päivittyy mainista automaattisesti.
+- **Vulnerable users:** crisis signals must trigger a deterministic safety path even when the model server is down.
+- **Unreliable LLMs:** models can ignore instructions, fabricate facts, or return malformed JSON.
+- **Data sovereignty:** primary inference runs on private hardware; cloud APIs serve strictly as fallback behind a circuit breaker.
+- **Continuous production:** the live server deploys automatically from `main`.
 
-## Miten sovellus toimii
+## How it works
 
-**Valmennusreitti.** Nuori etenee viisi vaihetta: tunnistaa vahvuutensa, syventää niitä, suunnittelee,
-toteuttaa ja valitsee seuraavan askeleen. Jokaisessa vaiheessa hän voi jutella tekoälyn kanssa tai pyytää
-valmentajan keskusteluun. Tulevaisuuskortti kokoaa vaiheiden tulokset yhteen. Koko matkasta syntyy
-raportti.
+**Coaching path.** Five stages guide the participant from discovering strengths to planning, acting, and selecting next steps. A Future Card aggregates stage outputs into a shareable journey report.
 
-**Työkalut.** CV-työkalu, saatekirje, työhaastattelun harjoittelu, yritysidean sparraus, pääsykokeisiin
-valmistautuminen ja ammattien tutkiminen. Kaikki ne nojaavat nuoren omiin vastauksiin ja päätöksiin.
-Lisäksi työkalupakki, johon on koottu arvioituja tekoälytyökaluja
-opiskeluun ja työhön.
+**Tools grounded in the user.** CV builder, cover letter assistant, interview simulator, business-idea sparring, entrance-exam preparation, and career exploration. Every tool pulls strictly from the participant's own answers and decisions, paired with a curated toolbox of evaluated AI tools.
 
-**Valmentajan näkymä.** Valmentaja näkee nuoren reitin, tulokset ja työkalujen käytön, ja saa niistä pohjan
-omaan keskusteluunsa nuoren kanssa. Samassa näkymässä on avoimet työpaikat.
+**Coach dashboard.** Coaches review each participant's path, artifacts, and tool usage to prepare human coaching sessions, alongside open job listings.
 
-**Ryhmätyöpajat.** Ohjaaja avaa istunnon, ja osallistujat liittyvät puhelimella QR-koodilla. Ohjaaja näkee
-osallistujat livenä, ja lopuksi istunnosta syntyy yhteenveto ja palautekysely.
+**Group workshops.** Facilitators open live sessions; participants join by phone via QR code, culminating in a session summary and feedback survey.
 
-**Omat botit.** Valmentaja voi koota uuden keskustelubotin valmiista pohjasta, kokeilla sitä esikatselussa
-ja jakaa linkin nuorille.
+**Custom bots & WebXR interview.** Coaches assemble new bots from validated templates, preview them, and share a link. The WebXR virtual interview module (`XRaise-VR-Agent`, 80 merged PRs) is now integrated into the main repository.
 
-**Puhe.** Viestin voi sanella. Puheentunnistus ajetaan omalla raudalla, joten ääni ei lähde ulkopuoliselle
-palvelulle.
+**On-prem speech.** Voice messages are transcribed locally so audio never leaves private infrastructure.
 
 <div class="galleria">
 <figure>
-<a href="/kuvat/xraise-sparraus.webp"><img src="/kuvat/xraise-sparraus.webp" width="1600" height="900" loading="lazy" alt="Yritysidean sparraus: tekoäly vastaa, ettei voi antaa varmaa lukua, lakia tai linkkiä, ja ohjaa Yritys-Suomeen tai verottajalle." /></a>
-<figcaption>Yritysidean sparraus. Kun nuori kysyy lukua tai lakia, tekoäly ei keksi vastausta vaan ohjaa viralliseen lähteeseen.</figcaption>
+<a href="/kuvat/xraise-sparraus.webp"><img src="/kuvat/xraise-sparraus.webp" width="1600" height="900" loading="lazy" alt="Business-idea sparring: AI declines to guess numbers, laws, or links and points the user to official Finnish sources." /></a>
+<figcaption>Business-idea sparring. When asked for figures, laws, or links, the assistant refuses to invent them and routes to official sources.</figcaption>
 </figure>
 <figure>
-<a href="/kuvat/xraise-cv.webp"><img src="/kuvat/xraise-cv.webp" width="1600" height="842" loading="lazy" alt="CV-työkalu: kysymykset vasemmalla, CV:n esikatselu oikealla." /></a>
-<figcaption>CV-työkalu. Nimet ja osoitteet poistetaan ennen kuin mitään lähtee laitteelta.</figcaption>
+<a href="/kuvat/xraise-cv.webp"><img src="/kuvat/xraise-cv.webp" width="1600" height="842" loading="lazy" alt="CV builder with guided questions on the left and live preview on the right." /></a>
+<figcaption>CV builder. Names and addresses are stripped before any text leaves the device.</figcaption>
 </figure>
 </div>
 
-## Miten se on rakennettu
+## Architecture & guardrails
 
-**Tekniikka.** Next.js, React ja TypeScript, ja syötteet tarkistetaan Zod-skeemoilla. Erillistä
-tietokantaa ei ole: työpajojen sisältö on versioitu gitissä, ja istuntojen data tallennetaan tiedostoihin.
+**Stack.** Next.js 16, React 19, TypeScript, Tailwind, Zod, and Vitest (934 test files covering unit, script, and Playwright e2e checks). Workshop definitions are versioned in git; sessions and custom bots persist as JSON files on mounted volumes with no external database.
 
-**Koodi ohjaa, malli tuo sisällön.** Työpajan kulkua ohjaa deterministinen moottori: se päättää, montako
-kysymystä kysytään ja milloin vaihe vaihtuu. Kielimalli kirjoittaa vastaukset, mutta ei voi rikkoa
-työpajan rakennetta. Istunto lukitsee työpajan version, joten muutos ei sotke kesken olevaa keskustelua.
+**Code controls the flow, the model supplies the text.** A deterministic engine decides question budgets and stage transitions; the LLM proposes text inside strict boundaries. Sessions pin their workshop version at start so edits never break in-progress conversations.
 
-**Turvallisuus ennen mallia.** Jokainen viesti luokitellaan ennen kuin se menee kielimallille. Luokittelu
-ei käytä mallia eikä verkkoa, joten kriisitilanteessa nuori saa aina saman vakioviestin, vaikka
-mallipalvelin olisi alhaalla.
+**Offline safety before the model.** Every message runs through a deterministic offline classifier (`src/safety/pipeline.ts`) before any LLM call. It uses neither the model nor the network, returning an identical fixed crisis response even during complete model outages.
 
-**Rikkinäinen vastaus ei mene nuorelle.** Mallin jäsennelty vastaus tarkistetaan skeemaa vasten. Jos sitä
-ei saa korjattua, palvelu epäonnistuu turvallisesti eikä näytä puolivalmista tulosta.
+**Code-enforced attribution rule (Nov 2026).** Prompts alone cannot guarantee truthful phrasing, so `src/domain/attribuutio.ts` enforces attribution in code: phrases like "you mentioned" are restricted to statements the user actually made in the current session, while profile-derived insights explicitly cite their origin.
 
-**Oma malli ensin, pilvi varalla.** Pyynnöt menevät ensin omalle mallipalvelimelle ja tarvittaessa
-pilveen. Katkaisija estää, ettei kaatunutta palvelinta kuormiteta turhaan.
+**Deterministic fact-verification eval (`src/ai/eval-package.faktat.ts`).** A zero-network evaluator checks generated claims against user-supplied inputs and strictly separates three categories so CV and coaching tools never fabricate employers, degrees, or years of experience: **experience**, **aspiration**, and **job requirement**.
 
-**Julkaisu.** Palvelu ajetaan Dockerissa, ja se näkyy internetiin Cloudflare Tunnelin kautta. Palvelin
-päivittyy mainista automaattisesti, ja testit ajetaan jokaisessa PR:ssä. Koodin tekevät agentit
-[agenttiputken](/gx10-jarjestelma) kautta.
+**Schema validation & circuit breaker.** Structured LLM outputs are validated against Zod schemas, repaired safely when possible, or failed closed. Local inference goes first; cloud fallback is protected by a circuit breaker so failing nodes are never flooded.
 
-## Tulos
+**Hardened uploads & backups.** Documented ADRs (0001 to 0015) cover fail-closed admin authentication (HMAC cookie + guard, HTTP 503 if secrets are missing), hardened PDF uploads, and automated backup/restore procedures.
 
-- Testattu oikeissa tilanteissa: pilotti Parikkalassa (4 × 2 h) ja työpaja 36 työllisyysalan ammattilaiselle
-  (2 h)
-- Puhe toimii melussa ja savon murteella, ja se on testattu kymmenen hengen pöydässä, jossa kaikki puhuvat
-  samaan aikaan
-- Asennettava puhelinsovellus (PWA), testattu Androidilla ja iOS:llä
-- Testit ja tarkistukset ajetaan jokaisessa PR:ssä omalla CI-palvelimella
+**Deployment.** Docker behind Cloudflare Tunnel, auto-updated from `main`, tested on self-hosted CI runners via the [agent pipeline](/agent-pipeline).
 
-## Mitä opin
+## Results
 
-Kun käyttäjä on haavoittuvassa asemassa, kielimallia kohdellaan epäluotettavana komponenttina. Kriittiset
-päätökset tehdään deterministisesti, ja malli tuo sisältöä vain rajattuun kohtaan. Kun malli epäonnistuu,
-palvelu toimii silti turvallisesti.
+- Validated in real sessions: pilot in Parikkala (4 × 2 h) and a workshop for 36 employment-services professionals (2 h)
+- Speech pipeline tested in noisy environments and Savonian dialect across a 10-person table speaking simultaneously
+- Installable PWA verified on Android (including real OnePlus Nord device testing) and iOS
+- 1,079 merged PRs and 934 automated test files guarding every release
+
+## What I learned
+
+When users may be vulnerable, treat the language model as an untrusted dependency. Keep critical routing, state transitions, attribution checks, and safety responses deterministic in code, and design graceful failure modes before tuning prompts.
