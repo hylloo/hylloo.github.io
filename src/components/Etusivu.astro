@@ -9,321 +9,582 @@ interface Props {
 
 const { kieli } = Astro.props;
 const s = ETUSIVU[kieli];
+  const sv = kieli === "fi" ? {
+    task: "Tehtävä",
+    sandbox: "Eristys",
+    ciLora: "CI + LoRA",
+    release: "Julkaisu",
+    loop: "Todennettu palautesilmukka",
+    prs: "3 860 PR:ää",
+    reverts: "~0,1 % peruutus",
+    vram: "32 Gt VRAM",
+    unified: "512 Gt yhteismuisti",
+    ttft: "0,61 s TTFT",
+    localGx: "Paikallinen GX10",
+    rawHealth: "Raakaterveysdata",
+    privateZone: "Yksityinen vyöhyke",
+    user: "Käyttäjä",
+    employer: "Työnantaja",
+    gdpr: "GDPR 6 ja 9 art.",
+    isolated: "Eristetty",
+    unity: "Unity ja Blender",
+    editTests: "917 EditMode-testiä",
+    cs2: "CS2-vetomoottori",
+    liveMatch: "Live-otteluanalyysi",
+    wallGames: "Älyseinä ja pelit",
+  } : {
+    task: "Task",
+    sandbox: "Sandbox",
+    ciLora: "CI + LoRA",
+    release: "Release",
+    loop: "Verified feedback loop",
+    prs: "3,860 merged PRs",
+    reverts: "~0.1% reverts",
+    vram: "32 GB VRAM",
+    unified: "512 GB unified",
+    ttft: "0.61 s avg TTFT",
+    localGx: "Local GX10",
+    rawHealth: "Raw health data",
+    privateZone: "Private zone",
+    user: "User",
+    employer: "Employer",
+    gdpr: "GDPR Art. 6 & 9",
+    isolated: "Isolated",
+    unity: "Unity & Blender",
+    editTests: "917 EditMode tests",
+    cs2: "CS2 Veto Engine",
+    liveMatch: "Live match analysis",
+    wallGames: "Interactive wall & games",
+  };
 ---
 <Sivu lang={s.lang} kuvaus={s.kuvaus}>
-  <section class="avaus">
-    <div class="avaus-teksti">
-      <p class="iskulause">{s.iskulause}</p>
-      <h1>{s.otsikko}</h1>
-      <dl class="luvut">
-        {s.luvut.map((l) => (
-          <div>
-            <dt class="luku">{l.luku}</dt>
-            <dd>{l.selite}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-    <aside class="nyt" aria-labelledby="nyt">
-      <h2 id="nyt">{s.nytOtsikko}</h2>
-      <dl>
-        {s.nyt.map((r) => (
-          <div>
-            <dt>{r.missa}</dt>
-            <dd>{r.mita}</dd>
-          </div>
-        ))}
-      </dl>
-      <div class="tausta">
-        <h3 id="tausta">{s.taustaOtsikko}</h3>
+  <section class="avaus-vyohyke">
+    <div class="avaus kehys">
+      <div class="avaus-teksti">
+        <p class="iskulause">{s.iskulause}</p>
+        <h1>{s.otsikko}</h1>
+        <dl class="luvut">
+          {s.luvut.map((l) => (
+            <div class="luku-solu">
+              <dt class="luku">{l.luku}</dt>
+              <dd>{l.selite}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <aside class="nyt" aria-labelledby="nyt">
+        <h2 id="nyt">{s.nytOtsikko}</h2>
         <dl>
-          {s.tausta.map((r) => (
+          {s.nyt.map((r) => (
             <div>
               <dt>{r.missa}</dt>
               <dd>{r.mita}</dd>
             </div>
           ))}
         </dl>
-      </div>
-    </aside>
-  </section>
-
-  <section class="tyot" aria-labelledby="tyot">
-    <h2 id="tyot">{s.tyotOtsikko}</h2>
-    <ul>
-      {s.tyot.map((t) => (
-        <li>
-          <a href={t.href}>
-            {t.kuva ? (
-              <span class="pikku">
-                <img src={t.kuva.src} alt="" width={t.kuva.leveys} height={t.kuva.korkeus} loading="lazy" decoding="async" style={t.kuva.rajaus && `object-position: ${t.kuva.rajaus}`} />
-              </span>
-            ) : (
-              <span class:list={["pikku", "luku", { hiljainen: t.hiljainen }]} aria-hidden="true">
-                {t.luku}<small>{t.yksikko}</small>
-              </span>
-            )}
-            <span class="nimi">{t.nimi}</span>
-            <span class="mita">{t.mita}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <section class="llmops" aria-labelledby="llmops">
-    <h2 id="llmops">{s.llmopsOtsikko}</h2>
-    <dl class="rivit">
-      {s.llmops.map((r) => (
-        <div>
-          <dt>{r.mika}</dt>
-          <dd>{r.miten}</dd>
+        <div class="tausta">
+          <h3 id="tausta">{s.taustaOtsikko}</h3>
+          <dl>
+            {s.tausta.map((r) => (
+              <div>
+                <dt>{r.missa}</dt>
+                <dd>{r.mita}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-      ))}
-    </dl>
-  </section>
-
-  <section class="turvarajat" aria-labelledby="turvarajat">
-    <h2 id="turvarajat">{s.turvarajatOtsikko}</h2>
-    <figure class="kaavio">
-      <div class="kulku">
-        <span class="paa">{s.turvarajatAlku}</span>
-        {s.vaiheet.map((v) => (
-          <Fragment>
-            <span class="nuoli" aria-hidden="true">→</span>
-            <div class="vaihe">
-              <div class="ok">
-                <p class="nro">{v.nro}</p>
-                <p class="ots">{v.nimi}</p>
-                <p class="tark">{v.mita}</p>
-              </div>
-              <span class="liitos" aria-hidden="true"></span>
-              <div class="jos">
-                <p class="ehto">{v.jos}</p>
-                <p>{v.silloin}</p>
-              </div>
-            </div>
-          </Fragment>
-        ))}
-        <span class="nuoli" aria-hidden="true">→</span>
-        <span class="paa">{s.turvarajatLoppu}</span>
-      </div>
-      <figcaption>{s.turvarajatTeksti} <a href={s.turvarajatLinkkiHref}>{s.turvarajatLinkkiTeksti}</a></figcaption>
-    </figure>
-  </section>
-
-  <section class="periaate" aria-labelledby="periaate">
-    <div>
-      <h2 id="periaate">{s.periaateOtsikko}</h2>
-      <p class="johdanto">{s.periaateJohdanto}</p>
+      </aside>
     </div>
-    <ol class="pyramidi" aria-label={s.pyramidiAria}>
-      {s.kerrokset.map((k, i) => (
-        <li class="kerros" style={`--i: ${i}`}>
-          <span class="kerros-nimi">{k.nimi}</span>
-          {k.mita && <span class="kerros-mita">{k.mita}</span>}
-        </li>
-      ))}
-    </ol>
   </section>
 
-  <section class="taulut" aria-labelledby="pino">
-    <h2 id="pino">{s.pinoOtsikko}</h2>
-    <dl class="rivit">
-      {s.pino.map(([a, osat]) => (
-        <div>
-          <dt>{a}</dt>
-          <dd>{osat.map((o, i) => (<Fragment><span class={o.includes(" ") ? undefined : "osa"}>{o}</span>{i < osat.length - 1 && ", "}</Fragment>))}</dd>
+  <div class="sisalto kehys">
+    <section class="tyot" aria-labelledby="tyot">
+      <h2 id="tyot">{s.tyotOtsikko}</h2>
+      <ul class="kortti-verkko">
+        {s.tyot.map((t) => (
+          <li class="kortti">
+            <a href={t.href}>
+              <div class="kortti-kuva" aria-hidden="true">
+                {t.kuva ? (
+                  <img
+                    src={t.kuva.src}
+                    alt=""
+                    width={t.kuva.leveys}
+                    height={t.kuva.korkeus}
+                    loading="lazy"
+                    decoding="async"
+                    style={t.kuva.rajaus && `object-position: ${t.kuva.rajaus}`}
+                  />
+                ) : t.kuvitus === "pipeline" ? (
+                  <svg viewBox="0 0 400 225" class="kuvitus-svg">
+                    <rect class="sv-bg" width="400" height="225" />
+                    <path class="sv-line" d="M62 104 H338" />
+                    <path class="sv-dash" d="M276 126 V164 H124 V126" />
+                    <polygon class="sv-arrow" points="124,122 119,131 129,131" />
+                    <rect class="sv-node" x="28" y="80" width="68" height="48" rx="8" />
+                    <rect class="sv-node" x="118" y="80" width="68" height="48" rx="8" />
+                    <rect class="sv-node-ok" x="208" y="80" width="68" height="48" rx="8" />
+                    <rect class="sv-node-accent" x="298" y="80" width="74" height="48" rx="8" />
+                    <circle class="sv-dot" cx="62" cy="104" r="6" />
+                    <circle class="sv-dot" cx="152" cy="104" r="6" />
+                    <circle class="sv-dot-ok" cx="242" cy="104" r="7" />
+                    <rect class="sv-bar" x="319" y="96" width="32" height="16" rx="4" />
+                    <text class="sv-lbl" x="62" y="64" text-anchor="middle">{sv.task}</text>
+                    <text class="sv-lbl" x="152" y="64" text-anchor="middle">{sv.sandbox}</text>
+                    <text class="sv-lbl" x="242" y="64" text-anchor="middle">{sv.ciLora}</text>
+                    <text class="sv-lbl-strong" x="335" y="64" text-anchor="middle">{sv.release}</text>
+                    <text class="sv-small" x="200" y="182" text-anchor="middle">{sv.loop}</text>
+                    <text class="sv-stat" x="36" y="34">{sv.prs}</text>
+                    <text class="sv-stat-ok" x="364" y="34" text-anchor="end">{sv.reverts}</text>
+                  </svg>
+                ) : t.kuvitus === "cluster" ? (
+                  <svg viewBox="0 0 400 225" class="kuvitus-svg">
+                    <rect class="sv-bg" width="400" height="225" />
+                    <path class="sv-ring" d="M98 66 H210 V142 H98 Z" />
+                    <rect class="sv-node-accent" x="62" y="44" width="72" height="42" rx="7" />
+                    <rect class="sv-node" x="174" y="44" width="72" height="42" rx="7" />
+                    <rect class="sv-node" x="174" y="120" width="72" height="42" rx="7" />
+                    <rect class="sv-node" x="62" y="120" width="72" height="42" rx="7" />
+                    <rect class="sv-node-signal" x="282" y="68" width="88" height="72" rx="8" />
+                    <path class="sv-dash" d="M246 104 H282" />
+                    <text class="sv-lbl-strong" x="98" y="69" text-anchor="middle">GB10</text>
+                    <text class="sv-lbl" x="210" y="69" text-anchor="middle">GB10</text>
+                    <text class="sv-lbl" x="210" y="145" text-anchor="middle">GB10</text>
+                    <text class="sv-lbl" x="98" y="145" text-anchor="middle">GB10</text>
+                    <text class="sv-small" x="154" y="108" text-anchor="middle">200 Gb/s</text>
+                    <text class="sv-lbl-strong" x="326" y="100" text-anchor="middle">RTX 5090</text>
+                    <text class="sv-small" x="326" y="118" text-anchor="middle">{sv.vram}</text>
+                    <text class="sv-stat" x="62" y="194">{sv.unified}</text>
+                    <text class="sv-stat-ok" x="370" y="194" text-anchor="end">{sv.ttft}</text>
+                  </svg>
+                ) : t.kuvitus === "sudenkorento" ? (
+                  <svg viewBox="0 0 400 225" class="kuvitus-svg">
+                    <rect class="sv-bg" width="400" height="225" />
+                    <rect class="sv-boundary" x="136" y="42" width="136" height="142" rx="10" />
+                    <rect class="sv-node" x="26" y="88" width="76" height="50" rx="8" />
+                    <rect class="sv-node-ok" x="154" y="76" width="100" height="74" rx="8" />
+                    <rect class="sv-node-signal" x="304" y="54" width="70" height="44" rx="8" />
+                    <rect class="sv-node" x="304" y="128" width="70" height="44" rx="8" />
+                    <path class="sv-line" d="M102 113 H154" />
+                    <path class="sv-line" d="M254 96 L304 76" />
+                    <path class="sv-block" d="M254 134 L304 150" />
+                    <line class="sv-x" x1="274" y1="136" x2="286" y2="148" />
+                    <line class="sv-x" x1="286" y1="136" x2="274" y2="148" />
+                    <text class="sv-lbl" x="64" y="117" text-anchor="middle">Polar</text>
+                    <text class="sv-lbl-strong" x="204" y="109" text-anchor="middle">{sv.localGx}</text>
+                    <text class="sv-small" x="204" y="127" text-anchor="middle">{sv.rawHealth}</text>
+                    <text class="sv-small" x="204" y="61" text-anchor="middle">{sv.privateZone}</text>
+                    <text class="sv-lbl-strong" x="339" y="80" text-anchor="middle">{sv.user}</text>
+                    <text class="sv-lbl" x="339" y="154" text-anchor="middle">{sv.employer}</text>
+                    <text class="sv-stat" x="26" y="28">{sv.gdpr}</text>
+                    <text class="sv-stat-ok" x="374" y="28" text-anchor="end">{sv.isolated}</text>
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 400 225" class="kuvitus-svg">
+                    <rect class="sv-bg" width="400" height="225" />
+                    <g class="sv-grid-cells">
+                      <rect x="44" y="54" width="38" height="38" rx="6" />
+                      <rect x="90" y="54" width="38" height="38" rx="6" />
+                      <rect x="136" y="54" width="38" height="38" rx="6" class="sv-hit" />
+                      <rect x="44" y="100" width="38" height="38" rx="6" />
+                      <rect x="90" y="100" width="38" height="38" rx="6" class="sv-hit-ok" />
+                      <rect x="136" y="100" width="38" height="38" rx="6" />
+                      <rect x="44" y="146" width="38" height="38" rx="6" />
+                      <rect x="90" y="146" width="38" height="38" rx="6" />
+                      <rect x="136" y="146" width="38" height="38" rx="6" />
+                    </g>
+                    <rect class="sv-node" x="210" y="54" width="146" height="58" rx="8" />
+                    <rect class="sv-node" x="210" y="126" width="146" height="58" rx="8" />
+                    <text class="sv-lbl-strong" x="283" y="80" text-anchor="middle">{sv.unity}</text>
+                    <text class="sv-small" x="283" y="98" text-anchor="middle">{sv.editTests}</text>
+                    <text class="sv-lbl-strong" x="283" y="152" text-anchor="middle">{sv.cs2}</text>
+                    <text class="sv-small" x="283" y="170" text-anchor="middle">{sv.liveMatch}</text>
+                    <text class="sv-stat" x="44" y="34">{sv.wallGames}</text>
+                  </svg>
+                )}
+              </div>
+              <div class="kortti-otsake">
+                <span class="nimi">{t.nimi}</span>
+                <span class="tunniste">{t.tunniste}</span>
+              </div>
+              <p class="mita">{t.mita}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="llmops" aria-labelledby="llmops">
+      <h2 id="llmops">{s.llmopsOtsikko}</h2>
+      <div class="kyvykkyys-verkko">
+        {s.llmops.map((r) => (
+          <article class="kyvykkyys">
+            <h3>{r.mika}</h3>
+            <p>{r.miten}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="turvarajat paneeli" aria-labelledby="turvarajat">
+      <h2 id="turvarajat">{s.turvarajatOtsikko}</h2>
+      <figure class="kaavio">
+        <div class="kulku">
+          <span class="paa">{s.turvarajatAlku}</span>
+          {s.vaiheet.map((v) => (
+            <Fragment>
+              <span class="nuoli" aria-hidden="true">→</span>
+              <div class="vaihe">
+                <div class="ok">
+                  <p class="nro">{v.nro}</p>
+                  <p class="ots">{v.nimi}</p>
+                  <p class="tark">{v.mita}</p>
+                </div>
+                <span class="liitos" aria-hidden="true"></span>
+                <div class="jos">
+                  <p class="ehto">{v.jos}</p>
+                  <p>{v.silloin}</p>
+                </div>
+              </div>
+            </Fragment>
+          ))}
+          <span class="nuoli" aria-hidden="true">→</span>
+          <span class="paa">{s.turvarajatLoppu}</span>
         </div>
-      ))}
-    </dl>
-  </section>
+        <figcaption>{s.turvarajatTeksti} <a href={s.turvarajatLinkkiHref}>{s.turvarajatLinkkiTeksti}</a></figcaption>
+      </figure>
+    </section>
 
-  <section class="minusta" aria-labelledby="minusta">
-    <h2 id="minusta">{s.minustaOtsikko}</h2>
-    {s.minusta.map((k) => (
-      <p>{k}</p>
-    ))}
-  </section>
+    <section class="periaate paneeli" aria-labelledby="periaate">
+      <div>
+        <h2 id="periaate">{s.periaateOtsikko}</h2>
+        <p class="johdanto">{s.periaateJohdanto}</p>
+      </div>
+      <ol class="pyramidi" aria-label={s.pyramidiAria}>
+        {s.kerrokset.map((k, i) => (
+          <li class="kerros" style={`--i: ${i}`}>
+            <span class="kerros-nimi">{k.nimi}</span>
+            {k.mita && <span class="kerros-mita">{k.mita}</span>}
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="pino-osio" aria-labelledby="pino">
+      <h2 id="pino">{s.pinoOtsikko}</h2>
+      <dl class="pino-lista">
+        {s.pino.map(([ryhma, osat]) => (
+          <div class="pino-rivi">
+            <dt>{ryhma}</dt>
+            <dd>
+              <ul class="siru-lista">
+                {osat.map((o) => <li class="siru">{o}</li>)}
+              </ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="minusta" aria-labelledby="minusta">
+      <h2 id="minusta">{s.minustaOtsikko}</h2>
+      {s.minusta.map((k) => (
+        <p>{k}</p>
+      ))}
+    </section>
+  </div>
 </Sivu>
 
 <style>
-  section + section { margin-top: clamp(3.5rem, 8vw, 6.5rem); }
-
-  /* Avaus */
+  /* Arkkitehtoninen hero-vyöhyke */
+  .avaus-vyohyke {
+    border-block-end: 1px solid var(--border);
+    background:
+      radial-gradient(circle at 80% 18%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 52%),
+      linear-gradient(to right, color-mix(in oklab, var(--border) 34%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--border) 34%, transparent) 1px, transparent 1px),
+      var(--surface-alt);
+    background-size: 100% 100%, 28px 28px, 28px 28px, 100% 100%;
+    padding-block: clamp(2.25rem, 5vw, 4.5rem) clamp(2.25rem, 5vw, 3.75rem);
+  }
   .avaus {
     display: grid;
-    gap: 2.5rem 4rem;
+    gap: 2rem 3.5rem;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
   }
   @media (min-width: 60rem) {
-    .avaus { grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); }
+    .avaus { grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem); }
   }
   .avaus-teksti { container-type: inline-size; }
   .iskulause {
     font-family: var(--otsikko);
-    font-stretch: 85%;
-    font-weight: 650;
-    font-size: 1.15rem;
-    color: var(--petrooli);
-    margin-bottom: 0.6rem;
+    font-stretch: 92%;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--accent);
+    margin-block-end: 0.65rem;
   }
-  .avaus h1 { max-width: 15ch; }
+  .avaus h1 {
+    font-size: clamp(1.92rem, 1.3rem + 2.8vw, 3.85rem);
+    max-inline-size: 20ch;
+    overflow-wrap: normal;
+  }
 
   .luvut {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem 1.5rem;
-    margin: 2.25rem 0 0;
-    padding-top: 1.25rem;
-    border-top: 2px solid var(--muste);
+    gap: 1px;
+    margin: 2rem 0 0;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: clip;
   }
-  @container (min-width: 38rem) {
+  @container (min-width: 39rem) {
     .luvut { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .luku-solu {
+    background: var(--surface);
+    padding: 1rem 1.1rem;
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
   }
   .luvut dt {
     font-family: var(--otsikko);
-    font-weight: 800;
-    font-stretch: 75%;
-    font-size: clamp(2rem, 1.2vw + 1.4rem, 2.75rem);
+    font-weight: 820;
+    font-stretch: 78%;
+    font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem);
     line-height: 1;
-    color: var(--petrooli);
+    color: var(--accent);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .luvut dd { margin: 0.4rem 0 0; font-size: 0.95rem; line-height: 1.35; color: var(--grafiitti); }
-
-  .minusta { display: grid; gap: 1rem; max-width: var(--mitta); }
-  .minusta h2, .nyt h2 { margin-bottom: 0.25rem; }
+  .luvut dd {
+    margin: 0;
+    font-family: var(--otsikko);
+    font-size: 0.85rem;
+    line-height: 1.38;
+    color: var(--muted);
+  }
 
   .nyt {
     align-self: start;
-    background: var(--pinta);
-    padding: 1.25rem 1.5rem 1.5rem;
-    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-inline-start: 3px solid var(--accent);
+    padding: 1.3rem 1.4rem 1.35rem;
+    border-radius: 12px;
   }
-  .nyt dl { margin: 0.75rem 0 0; display: grid; gap: 1rem; }
-  .nyt dt { font-family: var(--otsikko); font-weight: 700; font-stretch: 90%; line-height: 1.25; }
-  .nyt dd { margin: 0.15rem 0 0; color: var(--grafiitti); font-size: 0.95rem; line-height: 1.4; }
+  .nyt h2 {
+    font-size: 1.12rem;
+    margin-block-end: 0.85rem;
+  }
+  .nyt dl { margin: 0; display: grid; gap: 0.9rem; }
+  .nyt dt {
+    font-family: var(--otsikko);
+    font-weight: 730;
+    font-stretch: 92%;
+    font-size: 0.96rem;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .nyt dd {
+    margin: 0.15rem 0 0;
+    color: var(--muted);
+    font-family: var(--otsikko);
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
   .tausta {
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--viiva);
+    margin-block-start: 1.15rem;
+    padding-block-start: 0.95rem;
+    border-block-start: 1px solid var(--border);
   }
   .tausta h3 {
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--grafiitti);
+    font-size: 0.84rem;
+    font-weight: 720;
+    color: var(--muted);
+    margin-block-end: 0.45rem;
   }
-  .tausta dl { margin-top: 0.5rem; }
-  .tausta dt { font-size: 0.95rem; font-weight: 650; }
-  .tausta dd { font-size: 0.9rem; }
+  .tausta dt { font-size: 0.9rem; font-weight: 680; }
+  .tausta dd { font-size: 0.84rem; }
 
-  /* Työt pikkukuvin */
-  .tyot ul { list-style: none; padding: 0; margin-top: 1.25rem; border-top: 2px solid var(--muste); }
-  .tyot li { border-bottom: 1px solid var(--viiva); }
-  .tyot a {
+  /* Pääsisällön rytmi */
+  .sisalto {
     display: grid;
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-    gap: 0.3rem 1rem;
-    align-items: start;
-    padding: 1rem 0;
+    gap: clamp(3rem, 6vw, 5.25rem);
+    padding-block-start: clamp(2.5rem, 5vw, 4rem);
+  }
+  .paneeli {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+  }
+
+  /* 2-sarakkeen visuaalinen työkorttiverkko subgridillä */
+  .kortti-verkko {
+    list-style: none;
+    padding: 0;
+    margin-block-start: 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    grid-auto-rows: auto;
+    gap: 1.25rem;
+  }
+  .kortti {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: auto auto 1fr;
+    grid-template-rows: subgrid;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: clip;
+  }
+  .kortti a {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: auto auto 1fr;
+    grid-template-rows: subgrid;
+    gap: 0;
     color: inherit;
     text-decoration: none;
   }
-  .tyot .pikku { grid-row: span 2; }
-  @media (min-width: 48rem) {
-    .tyot a {
-      grid-template-columns: 9.5rem minmax(0, 13rem) minmax(0, 1fr);
-      gap: 0.25rem 1.75rem;
-      align-items: center;
-    }
-    .tyot .pikku { grid-row: auto; }
+  .kortti a:hover {
+    background: color-mix(in oklab, var(--accent-soft) 28%, var(--surface));
   }
-  .tyot a:hover .nimi { color: var(--petrooli); text-decoration: underline; text-decoration-thickness: 2px; }
-  .tyot .nimi {
+  .kortti a:hover .nimi {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  .kortti-kuva {
+    aspect-ratio: 16 / 9;
+    background: var(--surface-alt);
+    border-block-end: 1px solid var(--border);
+    overflow: clip;
+  }
+  .kortti-kuva img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: left top;
+  }
+  .kuvitus-svg {
+    inline-size: 100%;
+    block-size: 100%;
+    font-family: var(--otsikko);
+  }
+  .sv-bg { fill: var(--surface-alt); }
+  .sv-line { fill: none; stroke: var(--muted); stroke-width: 2; }
+  .sv-dash { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-dasharray: 5 4; }
+  .sv-arrow { fill: var(--accent); }
+  .sv-ring { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .sv-boundary { fill: color-mix(in oklab, var(--ok-soft) 55%, var(--surface)); stroke: var(--ok); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .sv-node { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .sv-node-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.8; }
+  .sv-node-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.8; }
+  .sv-node-signal { fill: var(--signal-soft); stroke: var(--signal); stroke-width: 1.6; }
+  .sv-dot { fill: var(--muted); }
+  .sv-dot-ok { fill: var(--ok); }
+  .sv-bar { fill: var(--accent); }
+  .sv-block { fill: none; stroke: var(--signal); stroke-width: 1.8; stroke-dasharray: 3 3; }
+  .sv-x { stroke: var(--signal); stroke-width: 2.2; stroke-linecap: round; }
+  .sv-grid-cells rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+  .sv-grid-cells rect.sv-hit { fill: var(--accent-soft); stroke: var(--accent); }
+  .sv-grid-cells rect.sv-hit-ok { fill: var(--ok-soft); stroke: var(--ok); }
+  .sv-lbl { fill: var(--muted); font-size: 11px; font-weight: 650; }
+  .sv-lbl-strong { fill: var(--ink); font-size: 12px; font-weight: 760; }
+  .sv-small { fill: var(--muted); font-size: 10px; font-weight: 600; }
+  .sv-stat { fill: var(--ink); font-size: 11px; font-weight: 740; }
+  .sv-stat-ok { fill: var(--ok); font-size: 11px; font-weight: 740; }
+
+  .kortti-otsake {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.4rem 0.75rem;
+    padding: 1.05rem 1.2rem 0.4rem;
+  }
+  .kortti .nimi {
     font-family: var(--otsikko);
     font-weight: 780;
-    font-stretch: 82%;
-    font-size: 1.4rem;
-    line-height: 1.1;
+    font-stretch: 86%;
+    font-size: 1.28rem;
+    line-height: 1.15;
+    color: var(--ink);
   }
-  .tyot .mita { color: var(--grafiitti); max-width: var(--mitta); }
-
-  .pikku {
-    aspect-ratio: 16 / 10;
-    border-radius: 4px;
-    overflow: hidden;
-    background: var(--pinta);
-    display: grid;
-    place-items: center;
-  }
-  .pikku img { width: 100%; height: 100%; object-fit: cover; object-position: left top; display: block; }
-  .pikku.luku {
-    background: var(--petrooli);
-    color: var(--paperi);
+  .tunniste {
     font-family: var(--otsikko);
-    font-stretch: 75%;
-    font-weight: 800;
-    font-size: 1.1rem;
-    line-height: 1;
-    text-align: center;
-    padding: 0.5rem;
-    align-content: center;
+    font-size: 0.8rem;
+    font-weight: 680;
+    padding: 0.16rem 0.55rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
-  .pikku.luku small {
-    display: block;
-    font-size: 0.7rem;
-    font-weight: 650;
-    font-stretch: 90%;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    opacity: 0.85;
-    margin-top: 0.3rem;
+  .kortti .mita {
+    padding: 0 1.2rem 1.2rem;
+    color: var(--muted);
+    font-size: 0.96rem;
+    line-height: 1.5;
   }
-  .pikku.hiljainen { background: var(--pinta); color: var(--grafiitti); }
-  @media (min-width: 48rem) { .pikku.luku { font-size: 1.5rem; } }
 
-  /* Rivit: LLM Ops sekä pino ja mallit */
-  .rivit { margin: 1.25rem 0 0; display: grid; gap: 1.1rem; max-width: 52rem; }
-  .rivit > div {
+  /* LLMOps-kyvykkyyskortit */
+  .kyvykkyys-verkko {
+    margin-block-start: 1.25rem;
     display: grid;
-    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-    gap: 0.25rem 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+    gap: 1rem;
   }
-  .rivit dt { font-family: var(--otsikko); font-weight: 720; font-stretch: 88%; }
-  .rivit dd { margin: 0; }
-  @media (max-width: 40rem) { .rivit > div { grid-template-columns: minmax(0, 1fr); } }
+  .kyvykkyys {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-block-start: 2px solid var(--accent);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem;
+    display: grid;
+    gap: 0.45rem;
+    align-content: start;
+  }
+  .kyvykkyys h3 {
+    font-size: 1.02rem;
+    color: var(--ink);
+  }
+  .kyvykkyys p {
+    font-size: 0.94rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
 
-  .taulut .rivit { gap: 0; border-top: 2px solid var(--muste); }
-  .taulut .rivit > div { padding: 0.6rem 0; border-bottom: 1px solid var(--viiva); }
-  .taulut dd { font-family: var(--otsikko); font-stretch: 94%; }
-  .osa { white-space: nowrap; }
-
-  /* Turvarajat: pystyssä kapealla, vaakana leveällä */
-  .kaavio { margin: 1.5rem 0 0; }
-  .kulku { display: flex; flex-direction: column; align-items: stretch; gap: 0.4rem; }
+  /* Turvarajat */
+  .kaavio { margin: 1.25rem 0 0; }
+  .kulku { display: flex; flex-direction: column; align-items: stretch; gap: 0.45rem; }
   .paa {
     align-self: flex-start;
     font-family: var(--otsikko);
-    font-stretch: 88%;
-    font-weight: 700;
-    font-size: 0.95rem;
-    border: 2px solid var(--muste);
+    font-stretch: 92%;
+    font-weight: 720;
+    font-size: 0.92rem;
+    background: var(--surface-alt);
+    border: 1.5px solid var(--ink);
     border-radius: 999px;
-    padding: 0.45rem 0.9rem;
+    padding: 0.42rem 0.95rem;
     white-space: nowrap;
     text-align: center;
   }
   .nuoli {
     align-self: flex-start;
-    margin-left: 1.2rem;
+    margin-inline-start: 1.2rem;
     transform: rotate(90deg);
     line-height: 1;
-    color: var(--petrooli);
+    color: var(--accent);
     font-family: var(--otsikko);
     font-weight: 800;
     font-size: 1.3rem;
@@ -331,48 +592,61 @@ const s = ETUSIVU[kieli];
   .vaihe { display: grid; grid-template-columns: minmax(0, 1fr); }
   .vaihe p { margin: 0; }
   .ok {
-    border: 2px solid var(--petrooli);
-    background: var(--petrooli-vaalea);
-    border-radius: 6px 6px 0 0;
-    padding: 0.75rem 0.9rem;
+    border: 1.5px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 8px 8px 0 0;
+    padding: 0.85rem 1rem;
   }
   .nro {
     font-family: var(--otsikko);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--petrooli);
+    font-size: 0.78rem;
+    font-weight: 720;
+    color: var(--accent);
   }
-  .ots { font-family: var(--otsikko); font-weight: 780; font-stretch: 85%; font-size: 1.15rem; line-height: 1.15; margin-top: 0.15rem; }
-  .tark { font-size: 0.9rem; line-height: 1.4; color: var(--grafiitti); margin-top: 0.35rem; }
+  .ots {
+    font-family: var(--otsikko);
+    font-weight: 780;
+    font-stretch: 88%;
+    font-size: 1.1rem;
+    line-height: 1.2;
+    margin-block-start: 0.2rem;
+    color: var(--ink);
+  }
+  .tark {
+    font-family: var(--otsikko);
+    font-size: 0.86rem;
+    line-height: 1.4;
+    color: var(--muted);
+    margin-block-start: 0.35rem;
+  }
   .liitos { display: none; }
   .jos {
-    border: 2px dashed var(--meripihka);
-    border-top: 0;
-    background: var(--meripihka-pinta);
-    border-radius: 0 0 6px 6px;
-    padding: 0.6rem 0.9rem;
-    font-size: 0.9rem;
+    border: 1.5px dashed var(--signal);
+    border-block-start: 0;
+    background: var(--signal-soft);
+    border-radius: 0 0 8px 8px;
+    padding: 0.7rem 1rem;
+    font-family: var(--otsikko);
+    font-size: 0.86rem;
     line-height: 1.4;
+    color: var(--ink);
   }
   .ehto {
-    font-family: var(--otsikko);
-    font-stretch: 88%;
-    font-weight: 700;
-    color: var(--meripihka);
+    font-weight: 740;
+    color: var(--signal);
     font-size: 0.8rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    margin-bottom: 0.15rem;
+    margin-block-end: 0.2rem;
   }
-  .kaavio figcaption { margin-top: 1rem; font-size: 0.95rem; color: var(--grafiitti); }
-  .kaavio figcaption a { white-space: nowrap; }
-
-  @media (min-width: 30rem) {
-    .vaihe { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-    .ok { border-radius: 6px 0 0 6px; }
-    .jos { border-top: 2px dashed var(--meripihka); border-left: 0; border-radius: 0 6px 6px 0; }
+  .kaavio figcaption {
+    margin-block-start: 1.1rem;
+    font-family: var(--otsikko);
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  @media (min-width: 32rem) {
+    .vaihe { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .ok { border-radius: 8px 0 0 8px; }
+    .jos { border-block-start: 1.5px dashed var(--signal); border-inline-start: 0; border-radius: 0 8px 8px 0; }
   }
   @media (min-width: 64rem) {
     .kulku {
@@ -385,48 +659,53 @@ const s = ETUSIVU[kieli];
     }
     .paa, .nuoli { grid-row: 1; align-self: center; margin: 0; transform: none; }
     .vaihe { grid-row: 1 / 4; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
-    .ok { border-radius: 6px; }
+    .ok { border-radius: 8px; }
     .liitos {
       display: block;
       justify-self: center;
-      width: 0;
-      min-height: 1.4rem;
-      border-left: 2px dashed var(--meripihka);
+      inline-size: 0;
+      min-block-size: 1.35rem;
+      border-inline-start: 1.5px dashed var(--signal);
       position: relative;
     }
     .liitos::after {
       content: "";
       position: absolute;
-      left: -6px;
-      bottom: -2px;
+      inset-inline-start: -5.5px;
+      inset-block-end: -2px;
       border: 5px solid transparent;
-      border-top: 7px solid var(--meripihka);
+      border-block-start: 6px solid var(--signal);
     }
-    .jos { border: 2px dashed var(--meripihka); border-radius: 6px; }
+    .jos { border: 1.5px dashed var(--signal); border-radius: 8px; }
   }
 
-  /* Kun jokin menee pieleen: käänteinen pyramidi */
-  .periaate { display: grid; gap: 2rem 4rem; grid-template-columns: minmax(0, 1fr); align-items: center; }
+  /* 5-tasoinen käänteinen pyramidi */
+  .periaate {
+    display: grid;
+    gap: 1.75rem 3.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+  }
   @media (min-width: 60rem) {
     .periaate { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
   }
-  .johdanto { max-width: 52ch; margin-top: 0.75rem; }
+  .johdanto { max-inline-size: 52ch; margin-block-start: 0.75rem; color: var(--muted); }
 
   .pyramidi {
-    --karki: 40%;
-    --korkeus: 4.6rem;
+    --karki: 42%;
+    --korkeus: 4.5rem;
     list-style: none;
     padding: 0;
     margin: 0;
-    max-width: 44rem;
-    width: 100%;
+    max-inline-size: 44rem;
+    inline-size: 100%;
   }
-  @media (min-width: 40rem) { .pyramidi { --karki: 18%; --korkeus: 4.9rem; } }
+  @media (min-width: 40rem) { .pyramidi { --karki: 22%; --korkeus: 4.75rem; } }
   .kerros {
     --yla: calc(100% - var(--i) * (100% - var(--karki)) / 5);
     --ala: calc(100% - (var(--i) + 1) * (100% - var(--karki)) / 5);
     --kapein: calc(var(--yla) - (var(--yla) - var(--ala)) * 0.8);
-    height: var(--korkeus);
+    block-size: var(--korkeus);
     clip-path: polygon(
       calc(50% - var(--yla) / 2) 0,
       calc(50% + var(--yla) / 2) 0,
@@ -434,26 +713,87 @@ const s = ETUSIVU[kieli];
       calc(50% - var(--ala) / 2) 100%
     );
     background:
-      linear-gradient(to top, var(--paperi) 3px, transparent 3px),
-      color-mix(in srgb, var(--petrooli) calc(52% - var(--i) * 10%), var(--paperi));
+      linear-gradient(to top, var(--surface) 3px, transparent 3px),
+      color-mix(in oklab, var(--accent) calc(34% - var(--i) * 6%), var(--surface-alt));
     display: grid;
     align-content: center;
     justify-items: center;
-    gap: 0.15rem;
+    gap: 0.12rem;
     text-align: center;
     padding: 0 calc(50% - var(--kapein) / 2 + 0.5rem) 3px;
+    color: var(--ink);
   }
   .kerros-nimi {
     font-family: var(--otsikko);
     font-weight: 780;
-    font-stretch: 85%;
-    font-size: clamp(1.05rem, 0.6vw + 0.9rem, 1.35rem);
+    font-stretch: 88%;
+    font-size: clamp(0.98rem, 0.85rem + 0.45vw, 1.25rem);
     line-height: 1.1;
   }
   .kerros-mita {
     font-family: var(--otsikko);
-    font-stretch: 90%;
-    font-size: 0.85rem;
-    line-height: 1.25;
+    font-size: 0.82rem;
+    line-height: 1.22;
+    color: color-mix(in oklab, var(--ink) 82%, var(--muted));
+  }
+
+  /* Pino ja mallit -sirut */
+  .pino-lista {
+    margin: 1.25rem 0 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: clip;
+  }
+  .pino-rivi {
+    display: grid;
+    grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr);
+    gap: 0.5rem 1.5rem;
+    padding: 0.95rem 1.25rem;
+    border-block-end: 1px solid var(--border);
+    align-items: start;
+  }
+  .pino-rivi:last-child { border-block-end: 0; }
+  .pino-rivi dt {
+    font-family: var(--otsikko);
+    font-weight: 730;
+    font-size: 0.94rem;
+    color: var(--ink);
+    padding-block-start: 0.25rem;
+  }
+  .pino-rivi dd { margin: 0; }
+  .siru-lista {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    flex-wrap: balance;
+    gap: 0.42rem;
+  }
+  .siru {
+    font-family: var(--otsikko);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface-alt);
+    border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+    border-radius: 6px;
+    padding: 0.22rem 0.6rem;
+    line-height: 1.3;
+  }
+  @media (max-width: 44rem) {
+    .pino-rivi { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Minusta */
+  .minusta {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: var(--mitta);
+  }
+
+  @media (forced-colors: active) {
+    .avaus-vyohyke { background: Canvas; }
+    .kerros { clip-path: none; border: 1px solid CanvasText; margin-block-end: 0.25rem; background: Canvas; }
   }
 </style>

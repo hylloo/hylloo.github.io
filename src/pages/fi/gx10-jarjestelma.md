@@ -1,25 +1,31 @@
 ---
 layout: ../../layouts/Tapaus.astro
 title: "Agenttiputki"
+sivuOtsikko: "Agenttiputki, jolle luottamus ansaitaan datalla"
 lang: fi
-kuvaus: "Moniagenttiputki, jossa tekoälyagenttien työ menee tuotantoon vain determinististen porttien, eristyksen ja mittausten varassa."
+kuvaus: "Moniagentti-CI-putki, jota suojaavat deterministiset portit, eristetyt hiekkalaatikot, omat Nemotron LoRA -seulontamallit ja mitatut evaluoinnit."
+faktat:
+  - otsikko: "Rooli"
+    arvo: "Arkkitehti, toteuttaja ja operaattori"
+  - otsikko: "Mittakaava (4 kk)"
+    arvo: "3 860 yhdistettyä PR:ää, 9 repoa"
+  - otsikko: "Testikate"
+    arvo: "2 699 automaattista testitiedostoa"
+  - otsikko: "Peruutusaste"
+    arvo: "~0,1 % (4 / 3 426 päärepojen PR:stä)"
 ---
-
-# Agenttiputki, jolle luottamus ansaitaan datalla
-
-**Rooli:** suunnittelin, rakensin ja operoin. **Aika:** syyskuu 2026 alkaen. **Mittakaava:** 9 aktiivista repoa, 4 254 PR:ää (3 860 yhdistetty, 3 827 ilman Dependabotia), 2 699 automaattista testitiedostoa kahdeksassa päärepossa, aktiivisena 123 päivänä. **Luotettavuus:** 4 peruutusta 3 426 yhdistetystä PR:stä neljässä päärepossa (~0,1 % peruutusaste).
 
 ## Ongelma
 
-Vedän yksin useita tuotannossa olevia järjestelmiä. Rinnakkaiset tekoälyagentit tekevät rajatun toteutuksen eristetyissä konteissa, ja minä vastaan arkkitehtuurista, rajapinnoista, deterministisistä porteista, vianetsinnästä ja jokaisesta julkaisupäätöksestä. Tarvitsin järjestelmän, jossa laatu ei riipu siitä, miltä agentin PR-kuvaus näyttää, vaan siitä, mitä automaattiset mittaukset ja rakenteelliset rajat sanovat.
+Vedän yksin useita tuotannossa olevia järjestelmiä. Rinnakkaiset tekoälyagentit tekevät rajatun toteutuksen eristetyissä konteissa, ja minä vastaan arkkitehtuurista, rajapinnoista, deterministisistä porteista, hienosäätöputkista, vianetsinnästä ja jokaisesta julkaisupäätöksestä. Tarvitsin järjestelmän, jossa laatu perustuu automaattisiin mittauksiin ja rakenteellisiin rajoihin, ei PR-kuvauksen itsevarmuuteen.
 
 ## Periaate
 
-Kun jokin menee pieleen, en korjaa vain sitä yhtä virhettä. Etsin juurisyyn ja korjaan sen niin korkealla tasolla kuin pystyn, jotta sama virheluokka ei voi enää toistua. Ohje agentille on heikoin korjaus, automaattinen tarkistus on parempi, ja paras on ympäristö, jossa virhe ei ole edes mahdollinen.
+Kun jokin menee pieleen, en paikkaa vain yksittäistä virhettä. Etsin juurisyyn ja korjaan sen niin korkealla tasolla kuin pystyn, jotta sama virheluokka ei voi enää toistua. Ohje kehotteessa on heikoin korjaus, automaattinen tarkistus on vahvempi, ja paras on ympäristö, jossa virhe ei ole edes mahdollinen.
 
 ## Rajoitteet
 
-- `main` on tuotantoa: palvelin hakee `main`-haaran viiden minuutin välein.
+- Päähaara on tuotantoa: palvelin hakee päähaaran päivitykset automaattisesti viiden minuutin välein.
 - Data pysyy omalla raudalla: päämallit ajetaan paikallisesti ([klusteri](/fi/laitteisto)).
 - Agentti ei saa avaimia, push-oikeuksia, merge-oikeutta eikä vapaata pääsyä internetiin.
 
@@ -27,7 +33,7 @@ Kun jokin menee pieleen, en korjaa vain sitä yhtä virhettä. Etsin juurisyyn j
 
 <figure class="kaavio">
 <svg viewBox="0 0 480 580" role="img" aria-labelledby="putki-otsikko">
-<title id="putki-otsikko">Agenttiputki: tehtäväkortti, eristetty agentti, git-portti ja CI, katselmoija-agentti, ihmisen merge-päätös, main tuotantona ja päivittäinen täysi main-ajo.</title>
+<title id="putki-otsikko">Agenttiputki: tehtäväkortti, eristetty agentti, git-portti ja CI, katselmoija ja LoRA-seula, ihmisen julkaisupäätös, päähaara tuotantona ja päivittäinen täysi ajo.</title>
 <defs><marker id="nuoli-putki" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="nuolenkarki" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <g class="laatikot">
 <rect x="40" y="10" width="360" height="56" rx="6"/>
@@ -47,96 +53,158 @@ Kun jokin menee pieleen, en korjaa vain sitä yhtä virhettä. Etsin juurisyyn j
 <text x="56" y="34">Tehtäväkortti</text>
 <text x="56" y="118">Agentti eristetyssä kontissa</text>
 <text x="56" y="202">Git-portti ja CI</text>
-<text x="56" y="286">Katselmoija-agentti</text>
-<text x="56" y="370">Ihmisen merge-päätös</text>
-<text x="56" y="454">main on tuotantoa</text>
-<text x="56" y="538">Päivittäinen täysi main-ajo</text>
+<text x="56" y="286">Katselmoija ja LoRA-seula</text>
+<text x="56" y="370">Ihmisen julkaisupäätös</text>
+<text x="56" y="454">Päähaara on tuotantoa</text>
+<text x="56" y="538">Päivittäinen täysi ajo</text>
 </g>
 <g class="selite">
-<text x="56" y="54">komennolla tarkistettavat ehdot ja sallitut työkalut</text>
+<text x="56" y="54">koneelliset ehdot ja vain tarvittavat työkalut</text>
 <text x="56" y="138">ei avaimia, ulos vain sallittuihin kohteisiin</text>
-<text x="56" y="222">luotettu pohjahaara ajaa testit ja avaa PR:n</text>
-<text x="56" y="306">tuomio: hyväksy tai korjauskierros</text>
+<text x="56" y="222">luotettu pohjahaara ajaa testit</text>
+<text x="56" y="306">tuomio: hyväksy tai palauta korjaukseen</text>
 <text x="56" y="390">päätän mergestä, agentti ei voi yhdistää</text>
-<text x="56" y="474">palvelin hakee mainin 5 minuutin välein</text>
-<text x="56" y="558">ajastettu prove-ajo 03:15 UTC ja bisect-peruutus</text>
-<text class="pysty" transform="translate(458 206) rotate(90)" text-anchor="middle">korjaus</text>
-<text class="pysty" transform="translate(458 500) rotate(90)" text-anchor="middle">peruutus</text>
+<text x="56" y="474">palvelin hakee päähaaran 5 minuutin välein</text>
+<text x="56" y="558">ajastettu täysajo ja bisect-peruutus</text>
+<text transform="translate(458 206) rotate(90)" text-anchor="middle">korjaus</text>
+<text transform="translate(458 500) rotate(90)" text-anchor="middle">peruutus</text>
 </g>
 </svg>
 </figure>
 
-1. **Tehtävä:** kortti Kanbanissa (yhteensä `6 152` korttia: `1 405` valmis, `4 711` arkistoitu). Kortissa on komennolla tarkistettavat "Valmis kun" -ehdot ja vain tehtävän vaatimat työkalut.
-2. **Toteutus:** agentti työskentelee eristetyssä kontissa ilman avaimia. Ulosmenevä liikenne kulkee sallitun proxyn kautta, ja lataukset ajon aikana on estetty.
-3. **Git-portti ja CI:** agentti ei voi pushata itse. Muutos kulkee isännän git-portin kautta, joka ajaa tarkistukset ja avaa PR:n. Oma GitHub Actions -runneri (`prove.yml`, 0 Actions-minuuttia) lukee testiajurin **luotetusta pohjahaarasta**, joten PR ei voi heikentää omaa porttiaan.
-4. **Katselmointi:** itsenäinen katselmoija-agentti arvioi diffin (ja RTX 5090:llä pyörii eri malliperheen fail-closed-ristimallitarkistus), ja minä teen lopullisen merge-päätöksen.
-5. **Valvonta jälkikäteen:** päivittäinen ajastettu GitHub Actions -ajo (`03:15 UTC`) tarkistaa koko `main`-haaran alueet, täydennettynä riippuvuusperusteisella CI-valinnalla ja bisect-pohjaisella peruutuksella.
+1. **Tehtäväsopimus:** kortti Kanbanissa (yhteensä 6 152 korttia: 1 405 valmiina, 4 711 arkistoituna). Jokaisessa kortissa on koneellisesti tarkistettavat valmistumisehdot ja vain kyseisen tehtävän vaatimat työkalut.
+2. **Toteutus:** agentti toimii lukitussa kontissa ilman avaimia. Ulosmenevä liikenne kulkee sallitun proxyn kautta, ja pakettien lataus ajon aikana on estetty.
+3. **Git-portti ja CI:** agentti ei voi pushata itse. Muutokset kulkevat isännän git-portin kautta, joka tarkistaa testit ja avaa PR:n. Oma GitHub Actions -runneri ajaa testiajurin luotetusta pohjahaarasta, joten PR ei voi heikentää omaa porttiaan.
+4. **Katselmointi ja seulonta:** itsenäinen katselmoija-agentti arvioi diffin, rinnalla ajetaan eri malliperheen ristimallitarkistus RTX 5090:llä, ja minä teen lopullisen merge-päätöksen.
+5. **Valvonta jälkikäteen:** päivittäinen ajastettu GitHub Actions -ajo tarkistaa koko päähaaran alueet, täydennettynä riippuvuusperusteisella testivalinnalla ja bisect-pohjaisella peruutuksella.
+
+## Itse koulutettu Nemotron LoRA -portti (12/2026)
+
+Viallisten PR:ien, vuotaneiden sisäisten tunnisteiden ja vaarallisten komentojen seulomiseen millisekunneissa ilman raskaita malleja koulutin useita versioita (v1, v2 ja kampanja v3) NVIDIA Nemotron-3.5-Decision-8B-mallista Windowsin RTX 5090 Docker-putkessa.
+
+- **Vuodoton kronologinen aineisto:** koottu suoraan oikeasta GitHub-historiasta ilman tulevaisuusvuotoa kolmeen päätöstehtävään: 767 opetus-PR:ää (2 301 päätösetikettiä), 36 validointi-PR:ää (108 päätöstä) ja 29 jäädytettyä testi-PR:ää (87 päätöstä).
+- **Kampanja v3:n menetelmä:** BF16 LoRA -koulutukset (~170 Mt adapterit) vertaillen rank 32, regularisoitu rank 64 ja positiivisten luokkien painotusta useilla siemenluvuilla, top-k LoRA model soup -yhdistely, todennäköisyyskynnysten kalibrointi ja perusmallin sekä adapterin rinnakkaisajo SGLangissa erimielisyysporttia varten.
+- **Validointijoukko (108 päätöstä):** 96,3 % tarkkuus, 0,86 macro-F1 ja 0,17 NLL.
+- **Komentoturvan kuiva-ajo (NVFP4 vLLM:llä):** 100 % tarkkuus 24 komentoa sisältävällä testillä (12 tuhoavaa komentoa estetty, 12 turvallista kehityskomentoa sallittu) 18,1 ms mediaaniviiveellä (p95 21,3 ms).
+
+<div class="mittari-sarja" role="region" aria-label="Nemotron LoRA F1-vertailu testijoukolla">
+  <div class="mittari-otsikko">
+    <strong>Jäädytetty testijoukko (29 tulevaa PR:ää, 87 päätöstä): F1-pisteet</strong>
+    <div class="mittari-selite">
+      <span class="selite-pala"><span class="selite-nelio verrokki" aria-hidden="true"></span>Perusmalli</span>
+      <span class="selite-pala"><span class="selite-nelio" aria-hidden="true"></span>Paras LoRA v3</span>
+    </div>
+  </div>
+  <div class="mittari-ryhma">
+    <span class="mittari-nimi">PR-virheiden katselmointi</span>
+    <div class="palkki-rivi">
+      <span class="palkki-etiketti">Perusmalli (NLL 1,18)</span>
+      <div class="palkki-rata"><div class="palkki-taysi verrokki" style="inline-size: 22.2%"></div></div>
+      <span class="palkki-arvo">0,22 F1</span>
+    </div>
+    <div class="palkki-rivi">
+      <span class="palkki-etiketti">LoRA v3 (NLL 0,67)</span>
+      <div class="palkki-rata"><div class="palkki-taysi" style="inline-size: 54.6%"></div></div>
+      <span class="palkki-arvo">0,55 F1</span>
+    </div>
+    <span class="mittari-alateksti">Tarkkuus nousi 66,7 %:sta 85,7 %:iin ja saanti 13,3 %:sta 40,0 %:iin (v2 saavutti 0,58 F1).</span>
+  </div>
+  <div class="mittari-ryhma">
+    <span class="mittari-nimi">Sisäisten tunnisteiden vuoto</span>
+    <div class="palkki-rivi">
+      <span class="palkki-etiketti">Perusmalli (NLL 0,90)</span>
+      <div class="palkki-rata"><div class="palkki-taysi verrokki" style="inline-size: 22.2%"></div></div>
+      <span class="palkki-arvo">0,22 F1</span>
+    </div>
+    <div class="palkki-rivi">
+      <span class="palkki-etiketti">LoRA v3 (NLL 0,34)</span>
+      <div class="palkki-rata"><div class="palkki-taysi" style="inline-size: 66.7%"></div></div>
+      <span class="palkki-arvo">0,67 F1</span>
+    </div>
+    <span class="mittari-alateksti">Kolminkertainen F1-parannus 100 % tarkkuudella ilman vääriä hälytyksiä; saanti nousi 12,5 %:sta 50,0 %:iin.</span>
+  </div>
+  <div class="mittari-ryhma">
+    <span class="mittari-nimi">Politiikka- ja kokoriski</span>
+    <div class="palkki-rivi">
+      <span class="palkki-etiketti">Perusmalli (NLL 0,50)</span>
+      <div class="palkki-rata"><div class="palkki-taysi verrokki" style="inline-size: 81.8%"></div></div>
+      <span class="palkki-arvo">0,82 F1</span>
+    </div>
+    <div class="palkki-rivi">
+      <span class="palkki-etiketti">LoRA v3 (NLL 0,02)</span>
+      <div class="palkki-rata"><div class="palkki-taysi ok" style="inline-size: 100%"></div></div>
+      <span class="palkki-arvo">1,00 F1</span>
+    </div>
+    <span class="mittari-alateksti">100 % tarkkuus jäädytetyssä testijoukossa (13 / 13 kiinni, 0 väärää hälytystä).</span>
+  </div>
+</div>
 
 ## Joulukuun 2026 kovennukset
 
-- **Agentin symlink- ja tokenisuojaus (21.12.2026):** auditoinnissa havaittiin, että agentti pystyi osoittamaan todistetiedoston (`TODISTEET.md`) symlinkin git-portin tokeniin ja kirjoittamaan galleria-avaimen agentin kirjoitettavaan kansioon. Korjattu rajapintaan `O_NOFOLLOW`- ja `resolve()`-rajauksella sekä siirtämällä avaimet isännän kansioon työpuun ulkopuolelle.
-- **Järjestelmätason persistenssikatkaisin (6.12.2026):** kun yhteinen tietokantavirhe kaatoi 55 ajoa 19 kortilla 33 minuutissa, korttikohtaiset uusintarajat eivät pysäyttäneet kaskadia. Rakensin yhteisen persistenssikatkaisimen, joka käynnistää ESTOP-tauon 5 eri kortin kaatuessa 15 minuutissa, tarkistaa levyn ja tietokannan kirjoitusterveyden ennen jatkamista ja sisältää kuiva-ajotyökalun (`breaker_replay`).
-- **AST-kasvukatot ja KISS-siivous (28.12.2026):** jotta orkestrointirepo (`gx10-jarjestelma`: 1 572 yhdistettyä PR:ää, 893 testitiedostoa, 42 Ohjaamo-pluginia, 306 ops-skriptiä) pysyy hallittavana, lisäsin rakenteelliset AST-portit hillitsemään kasvua, estämään virheiden äänettömän nielemisen ja karsimaan turhat metasilmukat.
+- **Agentin symlink- ja tokenisuojaus:** auditoinnissa havaittiin, että agentti pystyi osoittamaan todistetiedoston symlinkin git-portin tokeniin ja kirjoittamaan galleria-avaimen työpuuhun. Korjattu isännän rajapintaan symlink-turvallisella lukutavalla, tiukalla hakemistorajauksella ja siirtämällä avaimet isännän kansioon.
+- **Järjestelmätason persistenssikatkaisin:** kun yhteinen tietokantavirhe kaatoi 55 ajoa 19 kortilla 33 minuutissa, korttikohtaiset rajat eivät pysäyttäneet kaskadia. Rakensin yhteisen katkaisimen, joka tauottaa ajot viiden eri kortin kaatuessa 15 minuutissa, tarkistaa levyn ja tietokannan kirjoitusterveyden ennen jatkoa ja sisältää kuiva-ajon.
+- **Rakenteelliset kasvukatot:** orkestrointirepon (1 572 yhdistettyä PR:ää, 893 testitiedostoa, 42 hallintapaneelin lisäosaa, 306 automaatioskriptiä) pitämiseksi hallittavana lisäsin AST-portit, jotka rajoittavat monimutkaisuutta, estävät virheiden nielemisen ja karsivat turhat silmukat.
 
-## Käsin ajettavat loopit
+## Agenttien mallivertailu (tehtävät E8–E14)
 
-Osa tarkistuksista kestää tunteja tai antaa vielä liian kohinaista dataa jokaiselle PR:lle, joten ajan ne tarvittaessa itse.
+Kaksi paikallista mallia ajoi samat 7 oikeaa koodaustehtävää agenttiputkessa. Molemmat läpäisivät kaikki tehtävät, mutta syötetokenien kulutus erosi **20,3-kertaisesti**.
 
-**Apinalauma.** Mobiilitutkija, joka käy XRAISEa läpi rinnakkaisilla sessioilla eristetyssä testiympäristössä eri puhelimilla (iPhone, Pixel, Galaxy) ja eri rooleissa. Osa sessioista näpyttelee satunnaisesti, ja osassa kielimalli tavoittelee oikeaa käyttöpolkua ja rasittaa siirtymiä (tuplalähetykset, paluu kesken vastauksen). Virheet tunnistaa deterministinen koodi, ei malli: kaatumiset, konsolivirheet, rikkinäiset linkit, liian pienet kosketusalueet, saavutettavuusvirheet ja iOS:n zoomaus syötekenttään. Sama juurisyy yhdistetään yhdeksi kortiksi, ja korjaukseen kuuluu regressiotesti.
+<div class="mittari-sarja" role="region" aria-label="Agenttimallien syötetokenvertailu">
+  <div class="mittari-otsikko">
+    <strong>Syötetokenit yhteensä 7 identtisessä koodaustehtävässä (pienempi on tehokkaampi)</strong>
+  </div>
+  <div class="mittari-ryhma">
+    <div class="palkki-rivi">
+      <span class="palkki-etiketti">GLM-5.3-Flash (GX10)</span>
+      <div class="palkki-rata"><div class="palkki-taysi ok" style="inline-size: 4.9%"></div></div>
+      <span class="palkki-arvo">288 718 tok</span>
+    </div>
+    <div class="palkki-rivi">
+      <span class="palkki-etiketti">Qwen3.8-27B (RTX 5090)</span>
+      <div class="palkki-rata"><div class="palkki-taysi varo" style="inline-size: 100%"></div></div>
+      <span class="palkki-arvo">5 859 077 tok</span>
+    </div>
+    <span class="mittari-alateksti">Molemmat 7/7 läpi. Tuotostokenit: 56 651 vs. 236 150. Työkalukutsut: 135 vs. 286. Kesto: 41 min vs. 53 min. Vaikeammassa jatkotehtävässä E15 GLM sai 0,957 (332 s), kun Qwen osui 900 s aikakatkaisuun.</span>
+  </div>
+</div>
 
-**Google Lighthouse.** Mittaa mobiiliprofiililla suorituskyvyn, saavutettavuuden ja best practices -pisteet tuotantokäännöksestä myös kirjautumisen jälkeen. Rajat: saavutettavuus ja best practices vähintään 90, CLS enintään 0,1 ja suorituskyky enintään 5 pistettä mainia huonompi. Koska kaksi peräkkäistä ajoa poikkesivat samalla koodilla -2 ja -7 pistettä, lisäsin mediaania laskevan sarjatilan, joka kirjaa koneen kuorman ennen kovan hylkäyksen kytkemistä.
+### Ennakkoon rekisteröity dokumentaatio-ablaatio
 
-## Malli- ja harness-evaluoinnit
+Selvittääkseni auttavatko pitkät agenttiohjeet vai hidastavatko ne työtä, ajoin ennakkoon rekisteröidyn ablaation: 18 tuoretta ajoa (2 tehtävää × 3 ohjetasoa × 3 toistoa), karsintasääntö lukittuna ennen ajoja. Kaikki kolme tasoa osuivat kattoon (mediaanit 10 / 10 / 10), joten raportoin tuloksen avoimesti erotuskyvyttömänä enkä poistanut dokumentteja sen perusteella.
 
-### Agenttien mallivertailu (tehtävät E8–E14)
+## Käsin ajettavat laatuloopit
 
-Kaksi paikallista mallia ajoi samat 7 oikeaa koodaustehtävää agenttiputkessa (`ops/eval/historia.csv`). Molemmat läpäisivät kaikki 7 tehtävää, mutta syötetokenien kulutus erosi **20,3-kertaisesti**.
+**Mobiiliapinalauma.** Rinnakkaiset sessiot stressaavat XRAISEn eristettyjä testikäännöksiä iPhone-, Pixel- ja Galaxy-profiileilla ja eri käyttäjärooleilla. Satunnainen näpyttely yhdistyy tavoitteelliseen kielimallin käyttöön (nopeat tuplalähetykset, paluu kesken vastauksen). Deterministinen koodi tunnistaa kaatumiset, konsolivirheet, rikkinäiset linkit, pienet kosketusalueet, saavutettavuusvirheet ja iOS-zoomauksen. Sama juurisyy yhdistetään yhdeksi kortiksi, jonka korjaukseen kuuluu regressiotesti.
 
-| Malli ja rauta | Läpi | Syötetokenit | Tuotostokenit | Työkalukutsut | Kesto |
-|---|---:|---:|---:|---:|---:|
-| `GLM-5.3-Flash-EXL3` (GX10) | 7 / 7 | 288 718 | 56 651 | 135 | 41 min |
-| `Qwen3.8-27B` (RTX 5090) | 7 / 7 | 5 859 077 | 236 150 | 286 | 53 min |
+**Google Lighthouse -sarja.** Mittaa mobiilisuorituskyvyn, saavutettavuuden ja parhaat käytännöt tuotantokäännöksestä myös kirjautumisen jälkeen. Koska kaksi peräkkäistä ajoa poikkesivat samalla koodilla 2–7 pistettä, rakensin mediaania laskevan sarjatilan, joka kirjaa koneen kuorman ennen kovan hylkäyksen kytkemistä.
 
-Vaikeammassa jatkotehtävässä `E15` `GLM-5.3-Flash-EXL3` sai tuloksen `0,957` ajassa 332 s, kun taas `Qwen3.8-27B` osui 900 s aikakatkaisuun. Mitattu data teki mallireitityksestä yksiselitteisen.
+## Repojen mittakaava (syys–joulukuu 2026)
 
-### Ennakkoon rekisteröity dokumentaatio-ablaatio (joulukuu 2026)
-
-Selvittääkseni auttavatko pitkät agenttiohjeet vai hidastavatko ne työtä, ajoin ennakkoon rekisteröidyn ablaation (`ops/eval/RAPORTTI-dokumentaatio-ablaatio.md`): 18 tuoretta ajoa (2 tehtävää × 3 tekstitasoa × 3 toistoa), karsintasääntö lukittuna koodiin ennen ajoja.
-
-- **Tulos:** kattoefekti (mediaanit `10 / 10 / 10` täysillä, domain- ja minimiohjeilla).
-- **Päätös:** raportoitu avoimesti erotuskyvyttömänä. Yhtään dokumenttia ei poistettu kokeen perusteella, joka ei erotellut olosuhteita.
-
-## Päätökset
-
-**Automerge pois, mittari tilalle.** Otin automergen käyttöön lokakuussa katselmoijan hyväksynnän jälkeen, näin virheiden pääsevän läpi ja poistin sen 15.11. juurisyiden korjaamiseksi. Tilalle tuli repokohtainen ensimmäisen kierroksen läpäisymittari; katselmustasoa kevennetään vasta datan tukemana, eikä agentti voi muuttaa tasoa.
-
-**Löysä kuvaus on bugi.** Kun agentti toimi väärin kuvauksen jättämän tulkinnanvaran vuoksi, korjasin yksittäisen kortin sijaan kaikkien korttien sopimusrakenteen. Jokaisen "Valmis kun" -ehdon pitää olla koneellisesti tarkistettavissa.
-
-**Ei latauksia kesken tehtävän.** Mallit yrittivät hakea paketteja, fontteja ja dataa verkosta. Pelkkä ohjekielto ei pitänyt, joten korjasin ympäristön: riippuvuudet välimuistitetaan etukäteen, työkalut rajataan tehtäväkohtaisesti ja muu ulosmeno estetään.
-
-**Jäädytetty replay-joukko.** Pidän yllä 42 jäädytettyä oikeaa Kanban-tehtävää, joiden testit kaatuvat ennen korjausta ja menevät läpi sen jälkeen. Muutokset ohjeisiin ja harnessiin mitataan historiaa vasten ennen käyttöönottoa.
-
-**Uudet menetelmät arvioidaan omaa järjestelmää vasten.** Öinen seuranta skannaa valitut repot ja julkaisut ja arvioi kunkin (`kokeile`, `seuraa` tai `ohita`) oman järjestelmän pullonkauloja vasten. Korvasin 30 €/kk maksullisen palvelun omalla raudalla toimivalla työkalulla.
-
-## Tulos
-
-| Repo | PR:t | Yhdistetty | Testitiedostot |
-|---|---:|---:|---:|
-| `gx10-jarjestelma` (agenttiputki ja Ohjaamo) | 1 642 | 1 572 | 893 |
-| `XRAISE` | 1 231 | 1 079 | 934 |
-| `pihla-ovivalitsin` (web) | 473 | 408 | 253 |
-| `skorentoCloud` (Sudenkorento) | 420 | 367 | 308 |
-| `fruitninja` (Smoothie Simulator) | 198 | 178 | 88 |
-| `Bonkkailua` | 116 | 97 | 172 |
-| `XRaise-VR-Agent` (yhdistetty XRAISEen) | 83 | 80 | (yhdistetty) |
-| `pihla-mob` (React Native) | 48 | 38 | 39 |
-| `home` (yhteiset ohjeet, skillit, `glimmer-mcp`) | 43 | 41 | 12 |
-| **Yhteensä (syys–joulukuu 2026)** | **4 254** | **3 860** | **2 699** |
-
-- ~0,1 % peruutusaste neljässä päärepossa (4 peruutusta 3 426 yhdistetystä PR:stä)
-- Aktiivisena 123 päivänä elo–joulukuussa 2026 (`gx10-jarjestelma` aktiivisena jokaisena viimeisestä 90 päivästä)
-- XRAISE ja Ovivalitsin v2.0 jatkuvassa tuotannossa
+<div class="taulu-kehys" tabindex="0" role="region" aria-label="Repojen PR- ja testimäärät">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Repo</th>
+        <th scope="col" class="num">PR:t</th>
+        <th scope="col" class="num">Yhdistetty</th>
+        <th scope="col" class="num">Testitiedostot</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Agenttiputki ja hallintapaneeli</th><td class="num">1 642</td><td class="num">1 572</td><td class="num">893</td></tr>
+      <tr><th scope="row">XRAISE</th><td class="num">1 231</td><td class="num">1 079</td><td class="num">934</td></tr>
+      <tr><th scope="row">Ovivalitsin (web)</th><td class="num">473</td><td class="num">408</td><td class="num">253</td></tr>
+      <tr><th scope="row">Sudenkorento</th><td class="num">420</td><td class="num">367</td><td class="num">308</td></tr>
+      <tr><th scope="row">Smoothie Simulator (WallArcade)</th><td class="num">198</td><td class="num">178</td><td class="num">88</td></tr>
+      <tr><th scope="row">Bonkkailua (PC-pelikoe)</th><td class="num">116</td><td class="num">97</td><td class="num">172</td></tr>
+      <tr><th scope="row">XRAISE WebXR-haastattelu (yhdistetty XRAISEen)</th><td class="num">83</td><td class="num">80</td><td class="num">yhdistetty</td></tr>
+      <tr><th scope="row">Pihla Mob (React Native)</th><td class="num">48</td><td class="num">38</td><td class="num">39</td></tr>
+      <tr><th scope="row">Yhteiset agenttiohjeet ja paikallinen MCP-palvelin</th><td class="num">43</td><td class="num">41</td><td class="num">12</td></tr>
+      <tr><th scope="row">Yhteensä 9 aktiivista repoa</th><td class="num"><strong>4 254</strong></td><td class="num"><strong>3 860</strong></td><td class="num"><strong>2 699</strong></td></tr>
+    </tbody>
+  </table>
+</div>
 
 ## Mitä opin
 
-Agentin luotettavuus on järjestelmän ominaisuus, ei mallin. Suurin osa virheistä johtui epätarkasta tehtäväsopimuksesta tai liian vapaasta ympäristöstä, ei mallin päättelykyvystä. Rakenteelliset korjaukset harnessiin ja CI:hin tuottavat pysyvän hyödyn kaikissa tulevissa ajoissa.
+Agentin luotettavuus on järjestelmän ominaisuus, ei mallin. Suurin osa virheistä johtui epätarkasta tehtäväsopimuksesta tai liian vapaasta hiekkalaatikosta, ei mallin päättelykyvystä. Tiukat deterministiset portit yhdistettynä omiin kevyisiin päätösmalleihin tuottavat pysyvän hyödyn kaikissa tulevissa ajoissa.

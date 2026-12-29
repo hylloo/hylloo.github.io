@@ -1,23 +1,29 @@
 ---
 layout: ../../layouts/Tapaus.astro
 title: "Ovivalitsin"
+sivuOtsikko: "Ovivalitsin: itse koulutettu konenäkö selaimessa ja mobiilissa"
 lang: fi
-kuvaus: "Selaimen ja mobiilin ovivalitsin (v2.0 julkaistu jälleenmyyjille), omat ONNX-mallit laitteella hintaan 0 €/pyyntö."
+kuvaus: "Selaimen ja mobiilin ovivalitsin (v2.0 julkaistu jälleenmyyjille): omat ONNX-mallisarjat laitteella hintaan 0 €/pyyntö."
+faktat:
+  - otsikko: "Tila"
+    arvo: "v2.0 julkaistu jälleenmyyjille"
+  - otsikko: "Palvelininferenssi"
+    arvo: "0 €/pyyntö (100 % laitteella)"
+  - otsikko: "Mittakaava"
+    arvo: "408 web-PR:ää + 38 mobiili-PR:ää"
+  - otsikko: "Testitiedostot"
+    arvo: "253 web + 39 mobiili"
 ---
-
-# Ovivalitsin: tekoäly, joka toimii asiakkaan selaimessa
-
-**Rooli:** tutkimus, määrittely, data, koulutus ja validointi; toteutus agenttien kanssa. **Aika:** LUT-hankkeen prototyyppi, sitten v1 ja v2.0 asiakastoimeksiantona. **Tila:** v2.0 **julkaistu** jälleenmyyjille. **Mittakaava:** 473 PR:ää (408 yhdistetty), 1 426 committia, 253 testitiedostoa (web) sekä 38 yhdistettyä PR:ää ja 39 testitiedostoa (`pihla-mob`, React Native).
 
 ## Ongelma
 
-Ovien ostajan pitää nähdä, miltä uusi ovi näyttää omassa talossa ennen tilausta. Asiakas ottaa kuvan ulko-ovestaan, laitteella ajettava tekoäly löytää oven kulmat, ja asiakas kokeilee eri malleja, värejä, laseja, heloja, kehyksiä ja kätisyyttä reaaliajassa.
+Ovien ostajan pitää nähdä, miltä uusi ovi näyttää omassa talossa ennen tilausta. Asiakas ottaa kuvan ulko-ovestaan, laitteella ajettava tekoäly löytää oven neljä kulmaa, ja asiakas kokeilee eri malleja, värejä, laseja, heloja, kehyksiä ja kätisyyttä reaaliajassa.
 
 ## Liiketoiminta- ja insinöörivaikutus
 
-- **0 €/pyyntö inferenssikustannus:** kolme pientä ONNX Runtime WASM -mallia (alle 20 Mt kukin) pyörii kokonaan asiakkaan puhelimen selaimessa. Ei GPU-skaalauskustannuksia kampanjapiikeissä eikä verkkolatenssia kuville.
-- **Kuva ei lähde laitteelta:** asiakaskuvat pysyvät paikallisesti selaimessa (ja `pihla-mob`-betatelemetria on opt-in ilman kuvia, ellei käyttäjä erikseen lähetä virheraporttia).
-- **Prototyypistä tuotantoon:** viety tutkimushankkeen prototyypistä v1:n kautta jälleenmyyjien v2.0-tuotantoon.
+- **0 €/pyyntö palvelininferenssi:** tunnistus pyörii kokonaan asiakkaan selaimessa tai puhelimessa. Ei GPU-skaalauskuluja kampanjapiikeissä eikä kuvien lähetysviivettä mobiiliverkossa.
+- **Kuva ei lähde laitteelta:** asiakaskuvat pysyvät paikallisesti. Opt-in-betatelemetria ei lähetä kuvia, ellei käyttäjä itse raportoi virheellistä mittausta.
+- **Prototyypistä tuotantoon:** viety LUT-yliopiston tutkimusprototyypistä v1:n kautta jälleenmyyjien v2.0-tuotantoon sekä rinnakkaiseen React Native -sovellukseen.
 
 <div class="galleria">
 <figure>
@@ -34,20 +40,80 @@ Ovien ostajan pitää nähdä, miltä uusi ovi näyttää omassa talossa ennen t
 </figure>
 </div>
 
-## Rajoitteet
+## Itse koulutettu malliperhe (web ja Pihla Mob)
 
-- **Ei palvelinpuolen kuvankäsittelyä:** tunnistus ajetaan kokonaan selaimessa ilman palvelinta.
-- **Pieni mallikoko:** puhelimen selain ei jaksa ajaa raskasta mallia; käytössä on kolme alle 20 Mt:n mallia SHA-256-manifestilla varmistettuna.
-- **Valmista mallia ei löytynyt:** kävin tutkimukset ja valmiit mallit läpi kahdesti, mutta yksikään ei ollut yhtä aikaa riittävän tarkka ja pieni.
-- **Puhtaat ovimallikuvat:** generatiivinen kuvanmuokkaus rikkoi ovien mittasuhteet, joten kuvakerrokset tuotettiin käsin siistiä uudelleenväritystä varten.
+Kaksi tutkimus- ja mallikatsausta osoitti, ettei yksikään valmis malli ollut yhtä aikaa tarpeeksi pieni vanhemmille puhelimille ja riittävän tarkka perspektiivisovitukseen. Kokosin 250–300 oikean ulko-oven kuvaa sekä HyperSim-synteettistä dataa ja koulutin oman ONNX-malliperheen:
 
-## Päätökset
+<div class="taulu-kehys" tabindex="0" role="region" aria-label="Itse koulutetut Pihla- ja Pihla Mob -mallit">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Mallitaso</th>
+        <th scope="col">Arkkitehtuuri ja tarkkuus</th>
+        <th scope="col" class="num">Koko</th>
+        <th scope="col">Ajoympäristö ja rooli</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Web vaihe 1</th>
+        <td>Oma YOLO11s-pose (640×640), FP16 ONNX</td>
+        <td class="num">~19,7 Mt</td>
+        <td>Selaimen oletus: oven ja neljän kulman tunnistus koko kuvasta</td>
+      </tr>
+      <tr>
+        <th scope="row">Web vaihe 2</th>
+        <td>Oma YOLO11s-tarkennin (768×768), FP16 ONNX</td>
+        <td class="num">~19,7 Mt</td>
+        <td>Selaimen oletus: kulmien tarkennus rajatusta ovialueesta</td>
+      </tr>
+      <tr>
+        <th scope="row">Pihla Mob Nano</th>
+        <td>FP32 ja INT8 kvantisoitu ONNX</td>
+        <td class="num">~3,2 Mt</td>
+        <td>Sovelluksen sisäinen varamalli, kun laite ylittää 2 s budjetin</td>
+      </tr>
+      <tr>
+        <th scope="row">Pihla Mob Small (s)</th>
+        <td>FP16 ONNX (640 / 768 pariteetti)</td>
+        <td class="num">~19,7 Mt</td>
+        <td>Mobiilin oletus; jaettu tulkintakoodi ja alle 2 px pariteetti webiin</td>
+      </tr>
+      <tr>
+        <th scope="row">Pihla Mob Medium (m)</th>
+        <td>FP16 ONNX SHA-256-manifestilla (OTA)</td>
+        <td class="num">~40 Mt</td>
+        <td>Ladataan vain, kun laitebenchmark todistaa s &lt; 400 ms ja m &lt; 800 ms</td>
+      </tr>
+      <tr>
+        <th scope="row">Seuraava sukupolvi</th>
+        <td>HyperSim YOLO26s-pose ja YOLO26s-seg, FP16 ONNX</td>
+        <td class="num">~19–20,9 Mt</td>
+        <td>12,98 px kulmavirhe (pose); valinnainen segmentointipolku</td>
+      </tr>
+      <tr>
+        <th scope="row">4-luokan oviluokittelija</th>
+        <td>Oma YOLO11s-cls (224×224), FP16 ONNX (RTX 5090)</td>
+        <td class="num">Kevyt</td>
+        <td>Erottaa levikkeet, pariovet, smyygit ja perusovet mittakorjaukseen</td>
+      </tr>
+      <tr>
+        <th scope="row">Tarkistusportti</th>
+        <td>17 piirteen logistinen luokittelija</td>
+        <td class="num">Kevyt</td>
+        <td>Hylkää epävarmat tulokset (LOO-AUROC 0,95, 11/12 katastrofivirhettä kiinni)</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
-**Oma aineisto ja kaksivaiheinen malliketju.** Kokosin 250–300 oikean ulko-oven kuvaa eri valaistuksista ja kulmista ja koulutin kaksivaiheisen ketjun, joka etsii ensin oven ja tarkentaa sitten kulmat.
+Mobiilisovellus (React Native 0.87.1 ja ONNX Runtime Mobile) jakaa saman TypeScript-tulkin webin kanssa identtisten tulosten takaamiseksi. Kolmen näkökielimallin konsensukseen perustuva annotointisilmukka nopeuttaa uusien ovikuvien merkintää.
+
+## Tunnistusputki
 
 <figure class="kaavio">
 <svg viewBox="0 0 480 680" role="img" aria-labelledby="tunnistus-otsikko">
-<title id="tunnistus-otsikko">Tunnistusputki: puhelimen kuva, vaihe 1 hakee oven koko kuvasta, järkevyysportti, tarvittaessa osakuvahaku, vaihe 2 tarkentaa kulmat rajatusta alueesta, tulokset yhdistetään, kulmat sovitetaan oven reunoihin ja suoristetaan, tarkistuskerros hylkää epävarmat tulokset, ja lopputuloksena on neljä ovikulmaa.</title>
+<title id="tunnistus-otsikko">Tunnistusputki: puhelimen kuva, vaihe 1 hakee oven koko kuvasta, järkevyysportti, osakuvahaku, vaihe 2 tarkentaa kulmat, yhdistäminen, reunasovitus, suoristus, tarkistuskerros ja neljä ovikulmaa.</title>
 <defs><marker id="nuoli-tunnistus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="nuolenkarki" d="M0,0 L10,5 L0,10 z"/></marker></defs>
 <g class="laatikot">
 <rect x="20" y="10" width="285" height="52" rx="6"/>
@@ -93,65 +159,23 @@ Ovien ostajan pitää nähdä, miltä uusi ovi näyttää omassa talossa ennen t
 <text x="314" y="181">ei ovea tai pieni ovi</text>
 </g>
 </svg>
-<figcaption>Tunnistusputki puhelimen selaimessa ONNX Runtime WASMilla.</figcaption>
+<figcaption>Kaksivaiheinen tunnistusputki suoraan asiakkaan laitteella ONNX Runtimella.</figcaption>
 </figure>
 
-<figure class="kaavio">
-<svg viewBox="0 0 480 244" role="img" aria-labelledby="polku-otsikko">
-<title id="polku-otsikko">Asiakkaan polku: kuva kamerasta tai tiedostosta, tunnistus selaimessa, kulmien sovitus, sijoitus ohitetaan kun tunnistus on varma, uusi ovi kuvaan reaaliaikaisesti ja valmis suunnitelma jakoon tilaustietojen kanssa.</title>
-<defs><marker id="nuoli-polku" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="nuolenkarki" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<g class="laatikot">
-<rect x="10" y="10" width="200" height="56" rx="6"/>
-<rect x="270" y="10" width="200" height="56" rx="6"/>
-<rect x="10" y="94" width="200" height="56" rx="6"/>
-<rect x="270" y="94" width="200" height="56" rx="6"/>
-<rect x="10" y="178" width="200" height="56" rx="6"/>
-<rect x="270" y="178" width="200" height="56" rx="6"/>
-</g>
-<g class="nuolet" marker-end="url(#nuoli-polku)">
-<path d="M210,38 H268"/><path d="M370,66 V80 H110 V92"/><path d="M210,122 H268"/><path d="M370,150 V164 H110 V176"/><path d="M210,206 H268"/>
-</g>
-<g class="otsake">
-<text x="26" y="34">1. Kuva</text>
-<text x="286" y="34">2. Tunnistus selaimessa</text>
-<text x="26" y="118">3. Kulmien sovitus</text>
-<text x="286" y="118">4. Sijoitus ohitetaan</text>
-<text x="26" y="202">5. Uusi ovi kuvaan</text>
-<text x="286" y="202">6. Valmis suunnitelma</text>
-</g>
-<g class="selite">
-<text x="26" y="54">kamera tai tiedosto</text>
-<text x="286" y="54">ONNX Runtime WASM</text>
-<text x="26" y="138">automaattinen, säädettävä</text>
-<text x="286" y="138">kun tunnistus on varma</text>
-<text x="26" y="222">reaaliaikainen renderöinti</text>
-<text x="286" y="222">kuva ja tilaustiedot jakoon</text>
-</g>
-</svg>
-<figcaption>Asiakkaan polku kuvasta valmiiseen suunnitelmaan.</figcaption>
-</figure>
+## Toistettavuus ja julkaisukuri
 
-**Luku ei ole totta ennen kuin se toistuu.** Tarkistuskerroksen hyvä tulos katosi päivää myöhemmin samalla komennolla. Syyn jäljitys rivi riviltä paljasti, että gitissä oli eri mallitiedosto kuin se, jolla tulos mitattiin. Oikean mallin palautuksen jälkeen luku toistui täsmälleen. Nyt jokaiseen mittaukseen kirjataan mallien SHA-256-tiivisteet, ja porttitesti ajetaan kolmesti bitilleen samaa tulosta vaatien.
+**Luku ei ole totta ennen kuin se toistuu.** Tarkistuskerroksen hyvä tulos katosi päivää myöhemmin samalla komennolla. Syyn jäljitys paljasti, että gitissä oli eri mallipainot kuin mittauksessa. Oikean tiedoston palautuksen jälkeen tulos toistui täsmälleen. Nykyään jokaiseen mittaukseen kirjataan mallien SHA-256-tiivisteet, ja porttitesti ajetaan kolmesti bitilleen samaa tulosta vaatien.
 
-**Jaettu dekooderi natiivisovelluksen kanssa (`pihla-mob`).** Mallikokeilut tehdään erillisessä React Native 0.87.1 -repossa (`onnxruntime-react-native`), joka jakaa `onnxDecode.ts`-moduulin suoraan webin kanssa identtisten tulosten takaamiseksi.
-
-**Julkaisu ihmisen kautta.** Versiot menevät testiympäristön kautta, ja julkaisuskripti tarkistaa `version.json`:n, commit-SHA:n, mallimanifestin ja 25 MiB:n kokorajan.
-
-## v2.0-nostot
-
-- **Valot sisällä:** näyttää lasiaukon valaistuksen ilman erillistä kuvaa.
-- **Mittojen varmuusmerkki:** erottaa tilaustiedoissa arvioidut ja käyttäjän varmistamat mitat.
-- **Karmi- ja levike-erottelu (`mittakorjaus.ts`):** huomioi smyygin, sivuikkunan ja parioven mitta-arviossa.
-- **Mobiilikäytettävyys ja palaute:** vähintään 44 px kosketusalueet, välitön syötetarkistus, kääntövahvistus ja tallennuskuittaus.
+**v2.0-nostot.** Lisätty sisävaloesikatselu, selkeät mittojen varmuusmerkit (arvioitu vs. varmistettu), automaattinen karmi-, levike- ja pariovimittakorjaus, vähintään 44 px kosketusalueet, automaattinen kuvankäännön vahvistus sekä tallennuskuittaus. Julkaisut kulkevat testiympäristön kautta tarkistaen commit-tunnisteen, mallimanifestin ja 25 MiB kokorajan.
 
 ## Tulos
 
-- Toimii offline-valmiina PWA:na Androidilla ja iOS:llä, tavoitteena sujuvuus myös noin kolme vuotta vanhalla puhelimella
-- **0 €/pyyntö** palvelinpuolen inferenssikustannus; ei kuvien lähetystä palvelimelle
+- Offline-valmis asennettava PWA, tavoitteena sujuvuus myös noin kolme vuotta vanhalla puhelimella
+- 0 €/pyyntö palvelinpuolen inferenssikustannus; ei kuvien lähetystä palvelimelle
 - Oven mittojen mediaanivirhe noin 5 cm 23 oikealla puhelinkuvalla
-- Tarkistuskerros: 11/12 katastrofivirhettä kiinni 8,8 %:n väärillä hälytyksillä (AUROC 0,95, 95 %:n luottamusväli 0,87–1,00, pieni otos)
-- **v2.0 julkaistu** jälleenmyyjille, ohjattuna betatestaavien myyjien palautteella
+- Tarkistuskerros: 11/12 katastrofivirhettä kiinni 8,8 % väärillä hälytyksillä (AUROC 0,95, 95 % luottamusväli 0,87–1,00, pieni otos)
+- v2.0 julkaistu jälleenmyyjille, ohjattuna betatestaavien myyjien palautteella
 
 ## Mitä opin
 
-Monta pientä, rajattua mallia yhdistettynä geometriseen jälkikäsittelyyn voittaa mobiilissa yhden raskaan mallin. Pienellä aineistolla yksittäinen luku johtaa helposti harhaan, joten raportoin luottamusvälin ja vaadin toistettavuuden. Paras ratkaisu ei myöskään aina ole tekoäly: katalogin ovikerrokset syntyivät puhtaimmin käsin.
+Monta pientä, rajattua mallia yhdistettynä geometriseen jälkikäsittelyyn voittaa mobiilissa yhden raskaan mallin. Pienellä aineistolla yksittäinen luku johtaa helposti harhaan, joten raportoin luottamusvälin ja vaadin bittitarkan toistettavuuden. Ja kun generatiivinen kuvanmuokkaus vääristää tuotteen mittasuhteita, käsin tehdyt katalogikerrokset voittavat ylivoimaisesti.
