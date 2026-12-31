@@ -2,96 +2,168 @@
 @import "@fontsource-variable/source-serif-4/opsz.css";
 
 :root {
-  --paperi: #eef1f0;
-  --pinta: #e3e8e7;
-  --muste: #17212b;
-  --grafiitti: #4b5862;
-  --viiva: #c3ccce;
-  --petrooli: #0e5a6e;
-  --petrooli-vaalea: #cfe2e6;
-  --merkki: #f2d27a;
-  --meripihka: #855a00;
-  --meripihka-pinta: #f6ecd2;
+  --bg-light: #f6f8f8;
+  --surface-light: #ffffff;
+  --surface-alt-light: #ebf0f1;
+  --ink-light: #101920;
+  --muted-light: #465560;
+  --border-light: #c8d4da;
+  --accent-light: #0b5d73;
+  --accent-soft-light: #e0f1f5;
+  --signal-light: #8f5400;
+  --signal-soft-light: #fdf3dc;
+  --ok-light: #116643;
+  --ok-soft-light: #ddf3e9;
+
+  --bg-dark: #0d1419;
+  --surface-dark: #131e26;
+  --surface-alt-dark: #192731;
+  --ink-dark: #eaf0f3;
+  --muted-dark: #9db0bc;
+  --border-dark: #2c404f;
+  --accent-dark: #5cc4dc;
+  --accent-soft-dark: #133540;
+  --signal-dark: #ebb854;
+  --signal-soft-dark: #2b2312;
+  --ok-dark: #4dd096;
+  --ok-soft-dark: #113024;
+
+  --bg: var(--bg-light);
+  --surface: var(--surface-light);
+  --surface-alt: var(--surface-alt-light);
+  --ink: var(--ink-light);
+  --muted: var(--muted-light);
+  --border: var(--border-light);
+  --accent: var(--accent-light);
+  --accent-soft: var(--accent-soft-light);
+  --signal: var(--signal-light);
+  --signal-soft: var(--signal-soft-light);
+  --ok: var(--ok-light);
+  --ok-soft: var(--ok-soft-light);
+
+  color-scheme: light dark;
 
   --otsikko: "Archivo Variable", "Arial Narrow", sans-serif;
   --leipa: "Source Serif 4 Variable", Georgia, serif;
 
-  --mitta: 66ch;
+  --mitta: 68ch;
   --sivu: 72rem;
-  --reuna: clamp(1rem, 4vw, 3rem);
-  color-scheme: light dark;
+  --reuna: clamp(1rem, 0.5rem + 2.5vw, 2.75rem);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paperi: #121a1f;
-    --pinta: #1a252b;
-    --muste: #e4eaec;
-    --grafiitti: #9fb0b8;
-    --viiva: #34444c;
-    --petrooli: #6cc0d4;
-    --petrooli-vaalea: #173a44;
-    --merkki: #6b5310;
-    --meripihka: #e3b55a;
-    --meripihka-pinta: #2b2412;
+  :root {
+    --bg: var(--bg-dark);
+    --surface: var(--surface-dark);
+    --surface-alt: var(--surface-alt-dark);
+    --ink: var(--ink-dark);
+    --muted: var(--muted-dark);
+    --border: var(--border-dark);
+    --accent: var(--accent-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --signal: var(--signal-dark);
+    --signal-soft: var(--signal-soft-dark);
+    --ok: var(--ok-dark);
+    --ok-soft: var(--ok-soft-dark);
+  }
+}
+
+@supports (color: light-dark(white, black)) {
+  :root {
+    --bg: light-dark(var(--bg-light), var(--bg-dark));
+    --surface: light-dark(var(--surface-light), var(--surface-dark));
+    --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+    --ink: light-dark(var(--ink-light), var(--ink-dark));
+    --muted: light-dark(var(--muted-light), var(--muted-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    --signal: light-dark(var(--signal-light), var(--signal-dark));
+    --signal-soft: light-dark(var(--signal-soft-light), var(--signal-soft-dark));
+    --ok: light-dark(var(--ok-light), var(--ok-dark));
+    --ok-soft: light-dark(var(--ok-soft-light), var(--ok-soft-dark));
+  }
+}
+
+@media (forced-colors: active) {
+  :root {
+    --bg: Canvas;
+    --surface: Canvas;
+    --surface-alt: Canvas;
+    --ink: CanvasText;
+    --muted: GrayText;
+    --border: CanvasText;
+    --accent: LinkText;
+    --accent-soft: Canvas;
+    --signal: Highlight;
+    --signal-soft: Canvas;
+    --ok: Highlight;
+    --ok-soft: Canvas;
   }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--muted) var(--surface-alt);
+}
 
 body {
   margin: 0;
-  background: var(--paperi);
-  color: var(--muste);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--leipa);
-  font-size: clamp(1.0625rem, 0.4vw + 1rem, 1.1875rem);
-  line-height: 1.6;
+  font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
+  line-height: 1.65;
   font-optical-sizing: auto;
 }
 
-a { color: var(--petrooli); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+img, svg { display: block; }
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--petrooli); outline-offset: 3px; border-radius: 2px; }
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
 
 h1, h2, h3 {
   font-family: var(--otsikko);
   font-weight: 760;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
   overflow-wrap: break-word;
   margin: 0;
 }
 
 h1 {
-  font-size: clamp(2.3rem, 5.5vw + 0.5rem, 4.75rem);
-  font-stretch: 72%;
+  font-size: clamp(2.15rem, 1.4rem + 3.2vw, 4.1rem);
+  font-stretch: 78%;
   font-weight: 820;
 }
 
 h2 {
-  font-size: clamp(1.45rem, 1.4vw + 1rem, 2rem);
-  font-stretch: 80%;
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem);
+  font-stretch: 84%;
 }
 
-h3 { font-size: 1.2rem; font-stretch: 88%; }
+h3 {
+  font-size: clamp(1.08rem, 1rem + 0.35vw, 1.25rem);
+  font-stretch: 90%;
+}
 
-p, ul, ol, table { margin: 0; }
+p, ul, ol, table, figure { margin: 0; }
 
 .kehys {
-  max-width: var(--sivu);
+  max-inline-size: var(--sivu);
   margin-inline: auto;
   padding-inline: var(--reuna);
-}
-
-/* Avoimet kohdat näkyvät vain paikallisessa tarkistuksessa */
-mark.avoin {
-  background: var(--merkki);
-  color: inherit;
-  padding: 0 0.2em;
-  font-family: var(--otsikko);
-  font-size: 0.9em;
 }
 
 @media (prefers-reduced-motion: reduce) {
