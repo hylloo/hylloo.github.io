@@ -1,37 +1,27 @@
 ---
 layout: ../../layouts/Tapaus.astro
-title: "Oma laitteisto"
+title: "Laitteisto"
 sivuOtsikko: "Miksi ajan tekoälyä omilla koneilla"
 lang: fi
-kuvaus: "Neljä yhteen kytkettyä tekoälykonetta ja yksi työasema: tietosuoja, nopea vasteaika, luotettava valvonta ja nolla avointa porttia internetistä."
+kuvaus: "Neljä yhteen kytkettyä tekoälykonetta ja yksi työasema: tietosuoja, hallinta ja nolla avointa porttia internetistä."
 faktat:
   - otsikko: "Koneet"
-    arvo: "4 tekoälykonetta + 1 työasema"
-  - otsikko: "Käyttöaste (7 vrk)"
-    arvo: "68 156 pyyntöä viikossa"
+    arvo: "4 AI-konetta + työasema"
+  - otsikko: "Kuorma"
+    arvo: "68 156 pyyntöä / vko"
   - otsikko: "Tietoturva"
-    arvo: "0 avointa porttia internetistä"
+    arvo: "0 avointa porttia"
   - otsikko: "Varmuus"
-    arvo: "Testattu palautus joka viikko"
+    arvo: "Testattu palautus joka vko"
 ---
 
-## Miksi en käytä vain pilvipalveluja?
+<figure class="kuva">
+<img src="/kuvat/card-cluster.jpg" width="1280" height="720" alt="Kuvitus: neljä mini-tekoälykonetta renkaassa ja erillinen työasema." />
+</figure>
 
-Tärkein syy ei ole hintalappu vaan **tietosuoja ja hallinta**. Nuorten valmennuskeskustelut (XRAISE) ja työntekijöiden terveystiedot (Sudenkorento) ovat niin arkaluonteisia, etteivät ne saa lähteä raakana ulkoisiin pilvipalveluihin. Omilla koneilla tiedän täsmälleen, missä tieto sijaitsee, mikä malli sen käsittelee ja miten vasteaika käyttäytyy.
+Tärkein syy ei ole hinta vaan **tietosuoja**: nuorten valmennuskeskustelut ja terveystiedot eivät lähde raakana ulkoisiin pilvipalveluihin.
 
-## Näin kokonaisuus on rakennettu
-
-- **Neljä pientä tekoälykonetta renkaassa:** neljä suurimuistista työasemaa on kytketty suoraan toisiinsa nopeilla kaapeleilla ilman erillistä kytkintä. Näin ne pystyvät toimimaan kuin yksi iso kone ja ajamaan suuria kielimalleja, automaattisia tarkistuksia ja palveluja yhdessä.
-- **Erillinen tehokas työasema:** työpöytäkone hoitaa pienemmät, nopeat tekoälytehtävät, puheen ja kuvien käsittelyn, oman ovitunnistuksen kouluttamisen sekä aputehtävät muille työkaluille.
-- **Sähkö- ja lämpötilakurinpito:** kokeilin rajoittaa koneiden huippukellotaajuuksia ja vertasin viikon lukuja ennen ja jälkeen. Lämmöt laskivat selvästi (keskilämpötila 61,8 → 57,0 °C) ja tehonkulutus putosi noin kuudenneksen, vaikka nopeus pysyi lähes ennallaan.
-
-## Miten toimivuus ja turvallisuus varmistetaan?
-
-- **Ei avoimia sisääntuloportteja:** ulkopuolinen ei voi ottaa suoraan yhteyttä koneisiin. Julkiset sivustot kulkevat suojatun tunnelin läpi, ja oma ylläpito tapahtuu yksityisen verkon kautta.
-- **Automaattinen valvonta ja hälytykset:** koneet tarkkailevat koko ajan lämpötilojaan, muistiaan ja vastenopeuksiaan. Jos jokin hidastuu tai jumiutuu, siitä tulee hälytys puhelimeen.
-- **Varmuuskopiot, joita oikeasti testataan:** pelkkä varmuuskopio ei riitä, jos ei tiedä toimiiko palautus. Palautus testataan automaattisesti joka viikko.
-- **Oikea puhekoe ennen mallivalintaa:** vertailin suomenkielistä puheentunnistusta tavallisella puhekielellä. Nopea yleistunnistin oli yli kaksi kertaa tarkempi puhekielessä ja neljä kertaa nopeampi, kun taas murremalli tuotti puhtaampaa kirjakieltä. Valinta tehtiin todellisen käyttötavan, ei mainoslupausten perusteella.
-
-## Mitä opin?
-
-Oman laitteiston pyörittäminen ei tarkoita eksoottisimpien uutuuksien jahtaamista. Se tarkoittaa tylsää, luotettavaa ja mitattua perustoimintaa: **tiedät aina, mitä koneesi tekevät, kuka niihin pääsee ja miten ne palautetaan, jos jokin hajoaa.**
+- **Neljä konetta renkaassa:** kytketty suoraan toisiinsa niin, että ne toimivat yhdessä kuin yksi iso kone.
+- **Erillinen työasema:** hoitaa nopeat aputehtävät, puheen, kuvat ja ovitunnistuksen koulutuksen.
+- **Hiljaisempi ja viileämpi:** huipputehon rajaus laski keskilämpötilaa (61,8 → 57,0 °C) ja kulutusta kuudenneksen lähes samalla nopeudella.
+- **Ei avoimia portteja:** ulkoa pääsee vain suojatun tunnelin läpi, ja palautus varmuuskopioista testataan joka viikko.
