@@ -11,50 +11,70 @@ const { kieli } = Astro.props;
 const s = ETUSIVU[kieli];
   const sv = kieli === "fi" ? {
     task: "Tehtävä",
-    sandbox: "Eristys",
-    ciLora: "CI + LoRA",
+    sandbox: "Turva-alue",
+    ciLora: "Tarkistus",
     release: "Julkaisu",
-    loop: "Todennettu palautesilmukka",
-    prs: "3 860 PR:ää",
-    reverts: "~0,1 % peruutus",
-    vram: "32 Gt VRAM",
-    unified: "512 Gt yhteismuisti",
-    ttft: "0,61 s TTFT",
-    localGx: "Paikallinen GX10",
-    rawHealth: "Raakaterveysdata",
-    privateZone: "Yksityinen vyöhyke",
+    loop: "Tarkistettu palautesilmukka",
+    prs: "3 860 muutosta",
+    reverts: "~0,1 % peruttu",
+    vram: "Työasema",
+    unified: "4 konetta yhdessä",
+    ttft: "Nopea vaste",
+    localGx: "Omat koneet",
+    rawHealth: "Terveystiedot",
+    privateZone: "Yksityinen alue",
     user: "Käyttäjä",
     employer: "Työnantaja",
-    gdpr: "GDPR 6 ja 9 art.",
+    gdpr: "Tietosuoja edellä",
     isolated: "Eristetty",
-    unity: "Unity ja Blender",
-    editTests: "917 EditMode-testiä",
-    cs2: "CS2-vetomoottori",
-    liveMatch: "Live-otteluanalyysi",
-    wallGames: "Älyseinä ja pelit",
+    unity: "5 älyseinäpeliä",
+    editTests: "Koulun 5 m seinälle",
+    cs2: "Pelit ja työkalut",
+    liveMatch: "PC-pelikoe + CS2",
+    wallGames: "Älyseinä ja muut",
+    v2Top: "Päivitys versioon 2",
+    v2Mid: "Yhteinen päätöslista",
+    v2Pc: "Tietokone",
+    v2Phone: "Puhelin",
+    v2State: "Aalto 1–2 valmis",
+    dmTop: "Paikallinen pelinjohtaja",
+    dmScene: "3D-maailma",
+    dmRules: "Säännöt tarkistavat",
+    dmVoice: "Ääni ja musiikki",
+    dmState: "Roolipeli selaimessa",
   } : {
     task: "Task",
-    sandbox: "Sandbox",
-    ciLora: "CI + LoRA",
+    sandbox: "Safe box",
+    ciLora: "Checks",
     release: "Release",
     loop: "Verified feedback loop",
-    prs: "3,860 merged PRs",
-    reverts: "~0.1% reverts",
-    vram: "32 GB VRAM",
-    unified: "512 GB unified",
-    ttft: "0.61 s avg TTFT",
-    localGx: "Local GX10",
-    rawHealth: "Raw health data",
+    prs: "3,860 changes",
+    reverts: "~0.1% rolled back",
+    vram: "Workstation",
+    unified: "4 computers linked",
+    ttft: "Fast response",
+    localGx: "Own hardware",
+    rawHealth: "Health data",
     privateZone: "Private zone",
     user: "User",
     employer: "Employer",
-    gdpr: "GDPR Art. 6 & 9",
+    gdpr: "Privacy first",
     isolated: "Isolated",
-    unity: "Unity & Blender",
-    editTests: "917 EditMode tests",
-    cs2: "CS2 Veto Engine",
-    liveMatch: "Live match analysis",
-    wallGames: "Interactive wall & games",
+    unity: "5 smart-wall games",
+    editTests: "For a 5 m school wall",
+    cs2: "Games & tools",
+    liveMatch: "AI game test + CS2",
+    wallGames: "Smart wall & other",
+    v2Top: "Upgrading to version 2",
+    v2Mid: "One shared decision list",
+    v2Pc: "Desktop",
+    v2Phone: "Phone",
+    v2State: "Waves 1–2 done",
+    dmTop: "Local game master",
+    dmScene: "3D world",
+    dmRules: "Rules check first",
+    dmVoice: "Voice & music",
+    dmState: "Browser RPG",
   };
 ---
 <Sivu lang={s.lang} kuvaus={s.kuvaus}>
@@ -178,6 +198,40 @@ const s = ETUSIVU[kieli];
                     <text class="sv-lbl" x="339" y="154" text-anchor="middle">{sv.employer}</text>
                     <text class="sv-stat" x="26" y="28">{sv.gdpr}</text>
                     <text class="sv-stat-ok" x="374" y="28" text-anchor="end">{sv.isolated}</text>
+                  </svg>
+                ) : t.kuvitus === "v2" ? (
+                  <svg viewBox="0 0 400 225" class="kuvitus-svg">
+                    <rect class="sv-bg" width="400" height="225" />
+                    <rect class="sv-node" x="34" y="68" width="94" height="72" rx="8" />
+                    <rect class="sv-node-accent" x="152" y="56" width="96" height="96" rx="10" />
+                    <rect class="sv-node-ok" x="272" y="68" width="94" height="72" rx="8" />
+                    <path class="sv-line" d="M128 104 H152" />
+                    <path class="sv-line" d="M248 104 H272" />
+                    <text class="sv-lbl-strong" x="81" y="101" text-anchor="middle">{sv.v2Pc}</text>
+                    <text class="sv-small" x="81" y="119" text-anchor="middle">Desktop</text>
+                    <text class="sv-lbl-strong" x="200" y="99" text-anchor="middle">v2</text>
+                    <text class="sv-small" x="200" y="118" text-anchor="middle">{sv.v2Mid}</text>
+                    <text class="sv-lbl-strong" x="319" y="101" text-anchor="middle">{sv.v2Phone}</text>
+                    <text class="sv-small" x="319" y="119" text-anchor="middle">S25</text>
+                    <text class="sv-stat" x="34" y="34">{sv.v2Top}</text>
+                    <text class="sv-stat-ok" x="366" y="192" text-anchor="end">{sv.v2State}</text>
+                  </svg>
+                ) : t.kuvitus === "luolamestari" ? (
+                  <svg viewBox="0 0 400 225" class="kuvitus-svg">
+                    <rect class="sv-bg" width="400" height="225" />
+                    <rect class="sv-boundary" x="36" y="52" width="196" height="122" rx="10" />
+                    <rect class="sv-node-accent" x="56" y="72" width="156" height="40" rx="7" />
+                    <rect class="sv-node-ok" x="56" y="122" width="156" height="34" rx="7" />
+                    <rect class="sv-node" x="260" y="64" width="104" height="42" rx="8" />
+                    <rect class="sv-node" x="260" y="120" width="104" height="42" rx="8" />
+                    <path class="sv-line" d="M232 86 H260" />
+                    <path class="sv-line" d="M232 140 H260" />
+                    <text class="sv-lbl-strong" x="134" y="96" text-anchor="middle">{sv.dmScene}</text>
+                    <text class="sv-small" x="134" y="143" text-anchor="middle">{sv.dmRules}</text>
+                    <text class="sv-lbl-strong" x="312" y="89" text-anchor="middle">AI DM</text>
+                    <text class="sv-small" x="312" y="145" text-anchor="middle">{sv.dmVoice}</text>
+                    <text class="sv-stat" x="36" y="34">{sv.dmTop}</text>
+                    <text class="sv-stat-ok" x="364" y="196" text-anchor="end">{sv.dmState}</text>
                   </svg>
                 ) : (
                   <svg viewBox="0 0 400 225" class="kuvitus-svg">

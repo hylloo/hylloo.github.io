@@ -1,37 +1,43 @@
 ---
 layout: ../layouts/Tapaus.astro
-title: "Other Work"
-sivuOtsikko: "Other work"
+title: "Smart-wall Games & Other Work"
+sivuOtsikko: "Smart-wall games and other work"
 lang: en
-kuvaus: "Interactive smart-wall exergames, an autonomous local-AI PC game experiment, and a CS2 map veto analyzer."
+kuvaus: "Five interactive games built for a school's smart wall, a local AI PC game experiment, and a live CS2 map selection tool."
 faktat:
-  - otsikko: "Projects"
-    arvo: "3 focused engineering builds"
-  - otsikko: "Smart-wall tests"
-    arvo: "917 Unity EditMode tests"
-  - otsikko: "Game-agent tests"
-    arvo: "172 automated test files"
-  - otsikko: "Note"
-    arvo: "Sudenkorento moved to own page"
-    href: "/sudenkorento"
+  - otsikko: "Smart-wall games"
+    arvo: "5-game collection"
+  - otsikko: "Fruit game tests"
+    arvo: "917 automated tests"
+  - otsikko: "PC game experiment"
+    arvo: "97 merged changes, 172 test files"
+  - otsikko: "Local AI RPG"
+    arvo: "Luolamestari has its own page"
+    href: "/luolamestari"
 ---
 
-## Interactive smart-wall exergames (Smoothie Simulator / WallArcade)
+## Five games for a school smart wall
 
-A school needed movement-based exergames for its 5-meter interactive wall, but commercial licenses were too expensive. As a Research Assistant in LUT University's wellbeing metaverse project, I built a suite of games including Smoothie Simulator (fruit slicing), castle defense, painting, and ball games, running on a custom macOS wall build (178 merged PRs, 88 test files, 917 Unity EditMode tests).
+A local school needed active games for its 5-meter interactive wall, but commercial options were too expensive. As a research assistant in a wellbeing project at LUT University, I built a game collection and am now expanding it to **five different games**:
 
-**Solving input latency.** The vendor's touch middleware introduced noticeable lag. I analyzed the input path and built a custom input handler (including managed OSC input on arm64), then tested roughly 50 latency-compensation algorithms: predicting motion ahead of touch events and isolating fingertip taps on hardware built to detect palms.
+1. **Smoothie Simulator (fruit game):** players slice falling fruit across the wall while dodging bombs. Difficulty adapts to skill, daily and all-time high scores are displayed separately, and 917 automated tests guard the game logic.
+2. **Drawing Wall (Hohtobong):** one-finger drawing on the giant touch wall with eight colors, adjustable brush sizes, undo and redo, and saving finished artwork as images onto a USB stick.
+3. **Castle Defense (Linnapuolustus):** an active tower-defense game with 20 waves and 5 tower types. Automated balance simulations prove that towers alone cannot win: players must actively move and tap across the wall.
+4. **WallArcade (in progress):** a fast-paced puck game supporting both solo practice and two-player matches on the same touch setup.
+5. **Fifth smart-wall game (in development):** expanding the wall lineup to five games sharing the same touch handling and easy startup/exit flow for school staff.
 
-**Field reality and teaching.** Along the way I debugged sensor firmware updates, HDMI bandwidth limits, and undocumented hardware quirks in a live classroom with limited test slots. I organized and taught game usage to 13 young participants and the school's digital support staff, adapting the plan on the fly when schedules changed.
+**Fixing touch latency.** The vendor's software added noticeable lag and mainly tracked flat palms rather than fingertips. I built custom input handling and tested roughly 50 ways to cut delay by predicting motion.
 
-## Autonomous local-AI PC game (Bonkkailua)
+**Real-world testing.** I debugged sensor updates and cabling issues on limited time inside an active classroom, and taught 13 students plus the school's tech support how to use the games. Every game shares the same simple exit gesture (holding a finger in the top-right corner) and returns to the menu automatically when idle.
 
-An experiment testing whether a locally hosted AI agent can build a playable Unity PC game end to end when given only the concept, core guardrails, and MCP tool connections to Unity and Blender (97 merged PRs, 172 test files). It also stress-tested whether my Kanban task pipeline generalized beyond web engineering.
+## PC game: can local AI build a game end to end? (Bonkkailua)
 
-**Result:** rough at first, now working. Reliable Unity and Blender automation required dedicated test tooling and playbooks that transferred directly back to other repositories. Currently paused while XRAISE, Sudenkorento, and cluster work take priority.
+An experiment to see whether locally run AI helpers can build a playable 3D PC game when I supply only the concept, core direction, and tools connected to the game engine and 3D modeling software.
 
-## CS2 map veto analyzer
+**Result:** rough at first, now working (97 accepted changes and 172 test files). The testing helpers created here carried over into my other projects. Currently paused while larger projects take priority.
 
-In competitive Counter-Strike 2, teams alternate banning maps before a match. I built a tool that analyzes an opponent's strong and weak maps relative to your own roster and recommends an optimal veto sequence, updating live mid-veto for ESEA league and tournament matches where opponent data is available.
+## CS2 map selection analyzer
 
-Same principle as everything else: decisions from data, not gut feel.
+In competitive Counter-Strike 2, teams take turns removing maps before a match. I built a tool that compares an opponent's strong and weak maps against our team and suggests the smartest ban order live during selection.
+
+The same principle applies everywhere: **decisions from real data, not gut feeling.**

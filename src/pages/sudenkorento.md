@@ -1,56 +1,44 @@
 ---
 layout: ../layouts/Tapaus.astro
 title: "Sudenkorento"
-sivuOtsikko: "Sudenkorento: privacy-first workplace recovery AI"
+sivuOtsikko: "Sudenkorento: workplace wellbeing without giving up privacy"
 lang: en
-kuvaus: "Workplace load and recovery platform combining Polar wearable data, GDPR and AI Act governance, strict employer isolation, local GX10 processing, and anti-leakage validation."
+kuvaus: "A workload and recovery platform where smartwatch health data stays on private hardware and employers can never view individual numbers."
 faktat:
   - otsikko: "Role"
-    arvo: "Technical Lead (architecture and compliance)"
+    arvo: "Technical Lead (architecture & privacy)"
   - otsikko: "Scale"
-    arvo: "367 merged PRs, 308 test files"
-  - otsikko: "Health-data compute"
-    arvo: "Strictly local GX10 cluster"
+    arvo: "367 reviewed changes, 308 test files"
+  - otsikko: "Health data processing"
+    arvo: "Private hardware only"
   - otsikko: "Status"
-    arvo: "Preparing 10 to 15 person pilot (Jan 2027)"
+    arvo: "Preparing 10–15 person pilot (Jan 2027)"
 ---
 
-## Problem
+## What it is
 
-A wellbeing company wanted to help employees understand their workplace load and recovery using Polar wearable data and an AI coaching assistant. Because employee health data falls under both GDPR special-category rules and Finland's Act on the Protection of Privacy in Working Life, sending raw daily physiological measurements to third-party cloud LLM APIs or exposing individual data to managers was unacceptable.
+A wellbeing company wanted to help employees understand workload and recovery using Polar smartwatch data and an AI assistant. Health information is deeply sensitive, so raw daily readings cannot be sent to external cloud AI services or shown to managers.
 
-## Regulatory and privacy architecture
+## Privacy built directly into the service
 
 <div class="nosto">
-  <span class="nosto-otsikko">Compliance enforced in code, not just policy PDFs</span>
-  <p>Employer isolation, consent gating, local-only health processing, and commercial license rules are encoded directly into the routing layer and verified by automated contract tests on every pull request.</p>
+  <span class="nosto-otsikko">Privacy is not just a PDF policy</span>
+  <p>Employer isolation, voluntary consent, and local processing are built into the system itself and checked automatically on every single change.</p>
 </div>
 
-- **Legal basis and governance:** explicit voluntary consent under GDPR Articles 6 and 9, DPIA draft, record of processing activities, and EU AI Act literacy and transparency labeling (Articles 4 and 50) prepared before pilot launch.
-- **Technical employer isolation:** managers and administrators cannot view identifiable individual health or load data. Export and admin APIs enforce role and consent boundaries covered by automated synthetic user matrices.
-- **Local-only health processing:** raw health data processing, physiological analysis, and background memory condensation run strictly on private GX10 hardware. Users who pick a cloud chat model only send a branded, aggregated summary, never raw daily measurement rows.
-- **Commercial license gate:** only commercially permissive models and datasets (Apache-2.0, MIT, CC-BY-4.0) are permitted. Non-commercial research weights and datasets are explicitly excluded.
+- **Voluntary consent:** participation is optional, and consent is verified before pulling any data from a watch.
+- **Employers cannot see individual readings:** the system technically blocks managers or admins from viewing an individual employee's health or load figures. Synthetic test accounts verify this on every update.
+- **Raw health data stays home:** daily readings and analysis run on private machines. If a user picks an external assistant for chat, at most a general summary leaves the system, never raw health data.
+- **Clear commercial licenses only:** only models and datasets clearly approved for commercial use are allowed.
 
-## System architecture
+## How analysis stays honest
 
-- **Web and edge layer:** Next.js 16 and React 19 served on Cloudflare Workers with D1 database, R2 uploads, KV rate limits, and admin-provisioned pilot accounts (no self-signup or guest access).
-- **Wearable integration:** Polar AccessLink sync with explicit consent verification and isolated API failure handling.
-- **Contract-tested dual routing:** enforces the hard boundary between local GX10 inference and optional cloud summaries so background memory and profile updates always remain local regardless of the user's chat model selector.
-- **Release safety:** formatting checks, strict TypeScript typechecking, production Worker builds, and 308 automated test files run on every pull request.
+AI is never asked to guess someone's wellbeing from raw number dumps. A separate analysis step computes each person's **own rolling baseline** over 28 and 60 days, comparing people only against their own normal.
 
-## Statistical analysis and anti-leakage validation
-
-Instead of letting an LLM guess recovery trends from raw JSON dumps, a dedicated Python analysis engine computes structured insights from pseudonymized daily rows:
-
-- **Personal rolling baselines:** 28-day and 60-day rolling windows using robust statistics (median, median absolute deviation, interquartile range, and smallest worthwhile change derived from robust spread).
-- **Wear-time coverage masks:** days require at least 80% coverage for a module's required metrics. Missing data stays explicitly missing and is never silently coerced to zero.
-- **Day reliability classification:** flagged artifact days are excluded from baselines while staying visible on timelines so excluded days are never confused with missing data.
-- **Walk-forward validation without leakage:** a dry-run harness tested on deterministic synthetic data matching the CC-BY-4.0 RELAX schema verifies strict temporal cutoffs (features from the previous day or earlier only), purge gaps between train and test folds, and an unopened 14-day lockbox reserved for final pilot evaluation.
-
-## Beyond code
-
-Alongside architecture and engineering, I own stakeholder alignment for the project: scoping milestones, hardware decisions, pilot readiness criteria, regulatory prerequisites, and clear handoff expectations between the company and technical delivery.
+- **Missing data stays missing:** if a watch was worn for less than 80% of the day, the day is never silently turned into a zero.
+- **Noisy days are marked honestly:** unusual disruption days are excluded from the baseline while remaining clearly visible on the timeline.
+- **No peeking at the future:** validation tests confirm every forecast uses only information available prior to that day.
 
 ## What I learned
 
-In regulated domains, privacy and compliance belong inside the architecture and test suite. Employer isolation, consent state matrices, license gates, and anti-leakage validation turn legal requirements into verifiable invariants.
+In regulated areas, law and privacy are not a final checklist handed to lawyers. They belong inside the core design, ideally proven by automated checks every day.

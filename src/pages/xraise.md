@@ -3,82 +3,60 @@ layout: ../layouts/Tapaus.astro
 title: "XRAISE"
 sivuOtsikko: "XRAISE: AI career coach for young adults"
 lang: en
-kuvaus: "Live AI career coaching platform with offline safety classification, code-enforced attribution rules, and deterministic fact verification."
+kuvaus: "A live career coaching service for young adults: how it is used, how safety rules run before any AI, and how it is tested with real people."
 faktat:
   - otsikko: "Role"
     arvo: "Technical Lead, LUT University"
   - otsikko: "Scale"
-    arvo: "1,079 merged PRs, 934 test files"
-  - otsikko: "Primary inference"
-    arvo: "On-prem cluster, cloud fallback"
+    arvo: "1,079 reviewed changes, 934 test files"
+  - otsikko: "Where AI runs"
+    arvo: "Own hardware first, cloud backup"
   - otsikko: "Live service"
     arvo: "tyopaja.xraise.fi"
     href: "https://tyopaja.xraise.fi"
 ---
 
-## Problem
+## What it is
 
-XRAISE (EU-funded, 2026 to 2028) coaches young adults aged 18 to 29 in South Karelia toward employment or education using AI and XR. The project needed a Finnish-language workshop app where a participant holds a guided AI conversation about their strengths and a human coach receives a structured foundation for follow-up. AI prepares the session rather than replacing the coach.
+XRAISE is an EU-funded project (2026–2028) helping young adults aged 18–29 move toward work or study. Each participant has a guided Finnish-language chat with an AI coach about their strengths, and a human counselor receives a clear summary to support their next conversation. **AI prepares the conversation; it never replaces the human coach.**
 
 <figure class="kuva">
-<a href="/kuvat/xraise-polku.webp"><img src="/kuvat/xraise-polku.webp" width="1600" height="585" alt="XRAISE coaching path: five stages from identifying strengths to choosing next steps, with coach support available throughout." /></a>
-<figcaption>Five-stage coaching path from self-discovery to next steps. Participants can invite a human coach into the conversation at any stage.</figcaption>
+<a href="/kuvat/xraise-polku.webp"><img src="/kuvat/xraise-polku.webp" width="1600" height="585" alt="XRAISE coaching path showing five steps from mapping strengths to planning next actions." /></a>
+<figcaption>The five-step coaching path from exploring strengths to choosing next steps. Users can reach a human coach at any point.</figcaption>
 </figure>
 
-## Constraints
+## How people use it
 
-- **Vulnerable users:** crisis signals must trigger a deterministic safety path even when the model server is down.
-- **Unreliable LLMs:** models can ignore instructions, fabricate facts, or return malformed structured data.
-- **Data sovereignty:** primary inference runs on private hardware; cloud APIs serve strictly as fallback behind a circuit breaker.
-- **Continuous production:** the live service deploys automatically from the main branch.
-
-## How it works
-
-**Coaching path.** Five stages guide the participant from discovering strengths to planning, acting, and selecting next steps. A Future Card aggregates outputs into a shareable journey report.
-
-**Tools grounded in the user.** CV builder, cover letter assistant, interview simulator, business-idea sparring, entrance-exam preparation, and career exploration. Every tool pulls strictly from the participant's own answers and decisions, paired with a curated toolbox of evaluated AI tools.
-
-**Coach dashboard.** Coaches review each participant's path, artifacts, and tool usage to prepare human coaching sessions alongside open job listings.
-
-**Group workshops.** Facilitators open live sessions; participants join on their phones via QR code, ending with a summary and feedback survey.
-
-**Custom bots and WebXR interview.** Coaches assemble new bots from validated templates, preview them, and share a link. The WebXR virtual interview module (80 merged PRs) is now integrated directly into the main repository.
-
-**On-prem speech.** Voice messages are transcribed locally so audio never leaves private infrastructure.
+- **Five-step coaching path:** guides young adults from reflection to a concrete plan and generates a full summary report.
+- **Practical tools grounded in user answers:** CV draft, cover letter, interview practice, business-idea feedback, entrance exam prep, and career exploration.
+- **Counselor dashboard:** shows progress, outputs, and open job listings to prepare for coaching sessions.
+- **Group workshops:** counselors open a session and participants join easily from their phones using a QR code.
+- **Private dictation:** users can speak their answers instead of typing, with speech recognition running on private hardware.
 
 <div class="galleria">
 <figure>
-<a href="/kuvat/xraise-sparraus.webp"><img src="/kuvat/xraise-sparraus.webp" width="1600" height="900" alt="Business-idea sparring: AI declines to guess numbers, laws, or links and points the user to official Finnish sources." /></a>
-<figcaption>Business-idea sparring. When asked for figures, laws, or links, the assistant refuses to invent them and routes to official sources.</figcaption>
+<a href="/kuvat/xraise-sparraus.webp"><img src="/kuvat/xraise-sparraus.webp" width="1600" height="900" alt="Business idea sparring refusing to invent legal figures and pointing to official Finnish authorities." /></a>
+<figcaption>Business-idea sparring. When asked for exact numbers or laws, it refuses to invent answers and points to official sources.</figcaption>
 </figure>
 <figure>
-<a href="/kuvat/xraise-cv.webp"><img src="/kuvat/xraise-cv.webp" width="1600" height="842" alt="CV builder with guided questions on the left and live preview on the right." /></a>
-<figcaption>CV builder. Names and addresses are stripped before any text leaves the device.</figcaption>
+<a href="/kuvat/xraise-cv.webp"><img src="/kuvat/xraise-cv.webp" width="1600" height="842" alt="CV builder showing guided questions on the left and a live preview on the right." /></a>
+<figcaption>CV builder. Names and addresses are stripped before processing.</figcaption>
 </figure>
 </div>
 
-## Architecture and guardrails
+## How safety and reliability are guaranteed
 
 <div class="nosto">
-  <span class="nosto-otsikko">Why prompts are never treated as guarantees</span>
-  <p>Every safety-critical rule in XRAISE lives in deterministic TypeScript code and automated tests, not solely in system prompts. The language model proposes text inside strict state, schema, and attribution boundaries.</p>
+  <span class="nosto-otsikko">Instructions to an AI are never a guarantee</span>
+  <p>Every safety-critical rule is built into predictable program logic and tested automatically. The AI only suggests wording inside strict boundaries.</p>
 </div>
 
-- **Stack and storage:** Next.js 16, React 19, TypeScript, Tailwind, Zod, and Vitest (934 test files spanning unit, script, and Playwright end-to-end tests). Workshop definitions are versioned in git; sessions and custom bots persist as JSON files on mounted volumes with no external database.
-- **Deterministic flow engine:** code controls question budgets and stage transitions; sessions pin their workshop version at start so edits never break in-progress conversations.
-- **Offline safety classifier:** every message passes through a deterministic local classifier before any LLM call. It uses neither the model nor the network and returns the exact same fixed crisis response even during a full model outage.
-- **Code-enforced attribution rule:** phrases like "you mentioned" are enforced in code to apply only to statements the user actually made in the current session; profile-derived insights must explicitly cite their source.
-- **Deterministic fact verification:** an offline evaluator compares generated claims against user-supplied inputs and strictly separates **experience**, **aspiration**, and **job requirement** so CV and coaching tools never fabricate employers, degrees, or years of experience.
-- **Schema validation and circuit breaker:** structured outputs are validated against strict schemas, repaired safely when possible, or failed closed. Local inference goes first, with cloud fallback behind a circuit breaker.
-- **Security and operations:** documented architectural decision records (15 total) cover fail-closed admin authentication (HMAC cookie plus guard returning HTTP 503 if secrets are missing), hardened PDF uploads, and automated backup and restore workflows. Deployed in Docker behind Cloudflare Tunnel via the [agent pipeline](/agent-pipeline).
-
-## Results
-
-- Validated in real sessions: a Parikkala pilot (4 × 2 h) and a workshop for 36 employment-services professionals (2 h)
-- Speech pipeline tested in noisy environments and Savonian dialect at a 10-person table speaking simultaneously
-- Installable PWA verified on Android (including real OnePlus Nord device testing) and iOS
-- 1,079 merged PRs and 934 automated test files guarding every release
+- **Safety check before any AI runs:** every message passes through an offline rule check first. If a user expresses a crisis, they always receive the same trusted help message, even if the AI server is completely down.
+- **Fact-checking against user input:** the service verifies that CVs and reports do not invent employers or degrees. It separates real **experience**, **goals**, and **job requirements**.
+- **Honest source labels:** phrases like *"you mentioned"* are only allowed for things the user actually said in the current session.
+- **Structured flow:** fixed logic controls progression so chats do not drift or loop endlessly.
+- **Real-world testing:** piloted in Parikkala (4 × 2 h), tested with 36 employment professionals, checked in a noisy 10-person room with Finnish dialects, and verified on real phones.
 
 ## What I learned
 
-When users may be vulnerable, treat the language model as an untrusted dependency. Keep critical routing, state transitions, attribution checks, and safety responses deterministic in code, and design graceful failure modes before tuning prompts.
+When users may be vulnerable, treat AI as an unreliable helper. Design first for **what happens when the AI is wrong or offline**, and polish the conversation tone only afterward.

@@ -11,11 +11,13 @@ export interface Reittipari {
 export const REITIT: Reittipari[] = [
   { en: "/", fi: "/fi", labelEn: "Home", labelFi: "Etusivu" },
   { en: "/agent-pipeline", fi: "/fi/gx10-jarjestelma", labelEn: "Pipeline", labelFi: "Agenttiputki", inNav: true },
-  { en: "/cluster", fi: "/fi/laitteisto", labelEn: "Cluster", labelFi: "Klusteri", inNav: true },
+  { en: "/system-v2", fi: "/fi/jarjestelma-v2", labelEn: "System v2", labelFi: "Järjestelmä v2", inNav: true },
+  { en: "/cluster", fi: "/fi/laitteisto", labelEn: "Hardware", labelFi: "Oma laitteisto", inNav: true },
   { en: "/xraise", fi: "/fi/xraise", labelEn: "XRAISE", labelFi: "XRAISE", inNav: true },
   { en: "/sudenkorento", fi: "/fi/sudenkorento", labelEn: "Sudenkorento", labelFi: "Sudenkorento", inNav: true },
   { en: "/door-visualizer", fi: "/fi/ovivalitsin", labelEn: "Visualizer", labelFi: "Ovivalitsin", inNav: true },
-  { en: "/other", fi: "/fi/muut", labelEn: "Other", labelFi: "Muut", inNav: true },
+  { en: "/luolamestari", fi: "/fi/luolamestari", labelEn: "Luolamestari", labelFi: "Luolamestari", inNav: true },
+  { en: "/other", fi: "/fi/muut", labelEn: "Games & Other", labelFi: "Pelit ja muut", inNav: true },
 ];
 
 export function normalisoiPolku(pathname: string): string {
