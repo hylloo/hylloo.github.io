@@ -3,11 +3,11 @@ layout: ../layouts/Tapaus.astro
 title: "Smart-wall Games & Other Work"
 sivuOtsikko: "Smart-wall games and other work"
 lang: en
-kuvaus: "Five interactive games built for a school's smart wall, a local AI PC game experiment, and a live CS2 map selection tool."
+kuvaus: "WallArcade's five smart-wall games in one menu, Smoothie Simulator, a local AI PC game experiment, and a live CS2 map selection tool."
 faktat:
-  - otsikko: "Smart-wall games"
-    arvo: "5-game collection"
-  - otsikko: "Fruit game tests"
+  - otsikko: "WallArcade"
+    arvo: "5 games in one menu"
+  - otsikko: "Smoothie Simulator"
     arvo: "917 automated tests"
   - otsikko: "PC game experiment"
     arvo: "97 merged changes, 172 test files"
@@ -16,19 +16,27 @@ faktat:
     href: "/luolamestari"
 ---
 
-## Five games for a school smart wall
+## Five smart-wall games in one menu (WallArcade)
 
-A local school needed active games for its 5-meter interactive wall, but commercial options were too expensive. As a research assistant in a wellbeing project at LUT University, I built a game collection and am now expanding it to **five different games**:
+A local school needed active games for its 5-meter interactive wall, but commercial options were too expensive. I built **WallArcade**, putting five distinct games inside one shared menu with zero extra setup:
 
-1. **Smoothie Simulator (fruit game):** players slice falling fruit across the wall while dodging bombs. Difficulty adapts to skill, daily and all-time high scores are displayed separately, and 917 automated tests guard the game logic.
-2. **Drawing Wall (Hohtobong):** one-finger drawing on the giant touch wall with eight colors, adjustable brush sizes, undo and redo, and saving finished artwork as images onto a USB stick.
-3. **Castle Defense (Linnapuolustus):** an active tower-defense game with 20 waves and 5 tower types. Automated balance simulations prove that towers alone cannot win: players must actively move and tap across the wall.
-4. **WallArcade (in progress):** a fast-paced puck game supporting both solo practice and two-player matches on the same touch setup.
-5. **Fifth smart-wall game (in development):** expanding the wall lineup to five games sharing the same touch handling and easy startup/exit flow for school staff.
+1. **Wall Hockey (air hockey):** solo against the computer or two-player matches across the wall.
+2. **Wall Climb:** two-handed climbing to outrun rising lava, playable solo, co-op (2–3), or race (2–3). One hand carries only half weight, and golden holds let players push off with both hands together.
+3. **Castle Defence:** six maps with escalating waves playable solo, co-op (2–3), or versus (2). Wave 5 unlocks the next map, and a final storm keeps rounds under five minutes. Every map is automatically checked to ensure every tower reaches the path and every approach is defendable.
+4. **Drawing Wall:** solo or co-op (2–3) with ten tools, coloring pages, a custom gradient color picker, undo, and replay. The drawing layer sits transparently above the coloring page so erasing and switching pages never interfere.
+5. **Wall Beat (rhythm wall):** designed purely for dragging hands, because the wall tracks drags much better than taps. Playable solo, co-op, or versus. Includes ten openly licensed electro and future bass tracks plus ten classic melodies played with real sampled instruments.
 
-**Fixing touch latency.** The vendor's software added noticeable lag and mainly tracked flat palms rather than fingertips. I built custom input handling and tested roughly 50 ways to cut delay by predicting motion.
+Alongside WallArcade sits the standalone flagship game **Smoothie Simulator** (fruit slicing with daily and all-time high scores, guarded by 917 automated tests).
 
-**Real-world testing.** I debugged sensor updates and cabling issues on limited time inside an active classroom, and taught 13 students plus the school's tech support how to use the games. Every game shares the same simple exit gesture (holding a finger in the top-right corner) and returns to the menu automatically when idle.
+## Built to survive a real school wall
+
+Real wall sensors drop hands every few seconds and reassign new IDs when they return. Buttons placed near the floor also proved unreachable during classroom testing.
+
+- **Drop recovery:** a shared hand-tracking layer stitches short sensor drops back together, and Wall Climb keeps a briefly lost hand gripping so players do not fall due to sensor glitches.
+- **Faulty-sensor testing:** every game is tested automatically with realistic noisy input where hands vanish, reappear with new IDs, lag behind, and create ghost touches.
+- **No-rebuild tuning:** hold times, sensitivity, and calibration live in a settings file. Nothing clickable is placed in the bottom 17% of the wall.
+- **Dynamic music:** climbing, castle defense, and drawing adapt music intensity across three layers (base, action, peak), dropping back to the calm base layer when paused.
+- **Classroom rollout:** tested live in a school room and taught to 13 students plus the school's tech support.
 
 ## PC game: can local AI build a game end to end? (Bonkkailua)
 
